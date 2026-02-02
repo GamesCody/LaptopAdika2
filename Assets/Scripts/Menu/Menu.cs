@@ -5,7 +5,7 @@ public class Menu : MonoBehaviour
 {
     public void LoadGameScene()
     {
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene("Game");
     }
 
         public void LoadSetingsScene()
