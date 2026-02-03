@@ -23,20 +23,20 @@ VAR koniecQuestMacka = false
 - else:
     // Scena podziękowania (odpala się tylko raz)
     ~ koniecQuestMacka = true
-    Maciek widzi Cię i uśmiecha się.
     # speaker: narrator
+    Maciek widzi Cię i uśmiecha się.
 
+    # speaker: maciek
     Hej! Dziękuję Ci naprawdę za pomoc!
-    # speaker: maciek
 
+    # speaker: maciek
     Udało mi się przepisać cały kod na Linuxa. Profesor będzie z siebie zadowolony.
-    # speaker: maciek
 
+    # speaker: maciek
     Bez Ciebie nigdy bym tego nie zrobił. Jesteś legendą!
-    # speaker: maciek
 
-    Czekaj… może Ci się jeszcze do czegoś przydać?
     # speaker: maciek
+    Czekaj… może Ci się jeszcze do czegoś przydać?
     -> END
 }
 
@@ -44,94 +44,94 @@ VAR koniecQuestMacka = false
 { maciekWait:
     -> sprawdz_laptop
 - else:
-    Gracz wchodzi do klasy i jest świadkiem następującej wymiany zdań.
     # speaker: narrator
+    Gracz wchodzi do klasy i jest świadkiem następującej wymiany zdań.
 
+    # speaker: maciek
     Proszę pana profesora, zrobiłem program.
-    # speaker: maciek
+    # speaker: profesor
     Doskonale, doskonale... proszę mi pokazać... a co to jest?
-    # speaker: profesor
 
-    Program, program potrafi...
     # speaker: maciek
+    Program, program potrafi...
 
-    Nie pytam o to! Co to za system?!
     # speaker: profesor
+    Nie pytam o to! Co to za system?!
 
     Eeee...
     # speaker: maciek
 
+    # speaker: profesor
     CO TO ZA SYSTEM?!
-    # speaker: profesor
 
+    # speaker: maciek
     W-windows... Windows, proszę pana.
-    # speaker: maciek
 
+    # speaker: profesor
     Jaki Windows?! JAKI WINDOWS?! TY GŁUPCZE!
-    # speaker: profesor
 
+    # speaker: profesor
     Tylko Linux!
-    # speaker: profesor
 
+    # speaker: profesor
     Ile razy mam powtarzać?!
-    # speaker: profesor
 
+    # speaker: maciek
     Ale panie profesorze, to tylko... system.
-    # speaker: maciek
 
+    # speaker: profesor
     Agh... augh!
-    # speaker: profesor
 
-    (łapie się za pierś)
     # speaker: narrator
+    (łapie się za pierś)
 
+    # speaker: profesor
     Moje serce... moje serce!
-    # speaker: profesor
 
+    # speaker: profesor
     CO TY POWIEDZIAŁEŚ?!
-    # speaker: profesor
 
+    # speaker: maciek
     T-to tylko sys...
-    # speaker: maciek
 
+    # speaker: profesor
     NIE!
-    # speaker: profesor
 
+    # speaker: profesor
     Zamilcz!
-    # speaker: profesor
 
+    # speaker: maciek
     Ale profesorze...
-    # speaker: maciek
 
+    # speaker: profesor
     Jaki „profesorze"?!
-    # speaker: profesor
 
+    # speaker: profesor
     Ja już...
-    # speaker: profesor
 
+    # speaker: profesor
     Ja już nie mam ucznia.
-    # speaker: profesor
 
+    # speaker: profesor
     ODEJDŹ!!!
-    # speaker: profesor
 
+    # speaker: profesor
     Odejdź...
-    # speaker: profesor
 
+    # speaker: maciek
     Stary… on zaraz zejdzie na zawał, a ja wylecę ze szkoły.
-    # speaker: maciek
 
+    # speaker: maciek
     Ten kod to moje życie, ale on nie tknie niczego, co nie jest napisane pod Linuxem.
-    # speaker: maciek
 
+    # speaker: maciek
     Pomożesz mi?
-    # speaker: maciek
 
+    # speaker: maciek
     Trzeba przepisać biblioteki, zmienić ścieżki i skompilować to na jego ulubionej dystrybucji…
-    # speaker: maciek
 
-    Zanim on wezwie karetkę albo komisję dyscyplinarną.
     # speaker: maciek
+    Zanim on wezwie karetkę albo komisję dyscyplinarną.
     ~ maciekWait = true
     -> END
 }
@@ -140,11 +140,11 @@ VAR koniecQuestMacka = false
 { laptopReturned:
     -> scena_dziekuje_za_pomoc
 - else:
-    Maciek nerwowo zerka na zegarek.
     # speaker: narrator
+    Maciek nerwowo zerka na zegarek.
 
-    Pośpiesz się z tym laptopem!
     # speaker: maciek
+    Pośpiesz się z tym laptopem!
     
     -> END 
 }

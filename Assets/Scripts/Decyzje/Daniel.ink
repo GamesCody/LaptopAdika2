@@ -10,40 +10,40 @@ VAR liczba_swiec = 0
 }
 
 === pierwszy_dialog ===
-Na szkolnym korytarzu wpadasz na Karola i Daniela. Obaj wyglądają, jakby nie spali od co najmniej trzech patchy systemowych.
 # speaker: narrator
+Na szkolnym korytarzu wpadasz na Karola i Daniela. Obaj wyglądają, jakby nie spali od co najmniej trzech patchy systemowych.
 
+# speaker: Daniel
 Stary, jesteś pewien? To zakazana wiedza... Nikt tego nie robił od czasów sesji w 2012!
-# speaker: Daniel
 
+# speaker: Karol
 Nie mamy wyjścia! Albo to, albo warunek!
-# speaker: Karol
 
+# speaker: Ty
 O czym wy mówicie?
-# speaker: Ty
 
-Jak to o czym? O projekcie z gier komputerowych na jutro! Jesteś gotowy?
 # speaker: Daniel
+Jak to o czym? O projekcie z gier komputerowych na jutro! Jesteś gotowy?
 
-(zszokowany) Jaki projekt?!
 # speaker: Ty
+(zszokowany) Jaki projekt?!
 
+# speaker: Karol
 Nie panikuj. Mamy plan. Genialny plan. Ty pomożesz nam zebrać składniki, a my zajmiemy się… logistyką metafizyczną.
-# speaker: Karol
 
-Ogarnij nam świece porozrzucane po mapie. Konkretnie 3, wtedy wróć.
 # speaker: Karol
+Ogarnij nam świece porozrzucane po mapie. Konkretnie 3, wtedy wróć.
 
 ~ czy_zna_plan = true
 -> END
 
 === dialog_loop ===
 { liczba_swiec < 3:
-    Znajdź wszystkie świece, potrzebujemy ich! Mamy ich obecnie {liczba_swiec}/3.
     # speaker: Daniel
+    Znajdź wszystkie świece, potrzebujemy ich! Mamy ich obecnie {liczba_swiec}/3.
 - else:
-    Masz wszystkie trzy? Idealnie... Czas zacząć rytuał kompilacji!
     # speaker: Karol
+    Masz wszystkie trzy? Idealnie... Czas zacząć rytuał kompilacji!
     // Tutaj możesz dodać przejście do kolejnej sceny
 }
 -> END
