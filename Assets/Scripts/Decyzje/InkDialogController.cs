@@ -72,12 +72,11 @@ public class InkDialogController : MonoBehaviour
         public List<InkVariableEntry> variables = new List<InkVariableEntry>();
     }
 
-    private Dictionary<string, InkVariableEntry> savedVariables = new Dictionary<string, InkVariableEntry>();
-
+    
     [Header("Dialog Identity")]
     public string dialogId = "defaultDialog";
-    private string PlayerPrefsKey => $"InkVariables_{dialogId}_v1";
-
+    private  string PLAYER_PREFS_KEY => $"InkVariables_{dialogId}_v1";
+    private  string GLOBAL_KEY = "InkVariables_global_v1";
     [System.Serializable]
     public class DefaultInkVariable
     {
@@ -142,10 +141,10 @@ public class InkDialogController : MonoBehaviour
             Debug.Log("[InkDialogController] Wykryto start gry. Czyszczenie wszystkich zapisanych stanów Ink...");
             
             // 1. Czyścimy zmienne globalne
-            PlayerPrefs.DeleteKey("InkVariables_global_v1");
+            PlayerPrefs.DeleteKey(GLOBAL_KEY);
 
             // 2. Czyścimy konkretne ID tego obiektu
-            PlayerPrefs.DeleteKey(PlayerPrefsKey);
+            PlayerPrefs.DeleteKey(PLAYER_PREFS_KEY);
 
             // 3. 🔥 CZYŚCIMY WSZYSTKIE MOŻLIWE KLUCZE NPC (bo dialogId może się zmienić dynamicznie)
             for (int i = 1; i <= 50; i++)
@@ -157,165 +156,138 @@ public class InkDialogController : MonoBehaviour
             _globalGameStarted = true; // Zaznaczamy, że reset już się odbył
             _resetNPCsThisSession.Clear(); // Resetujemy tracking NPCów
             
+            // #TODO - look into pending Varaibles
             // Clear in-memory saved/pending variables
-            savedVariables.Clear();
+            inkVariables.Clear();
             pendingVariables.Clear();
         }
         else if (clearOnGameStart)
         {
             // Jeśli to nie jest pierwszy skrypt w tej sesji, czyścimy tylko klucz przypisany do TEGO konkretnego NPC
-            PlayerPrefs.DeleteKey(PlayerPrefsKey);
+            PlayerPrefs.DeleteKey(PLAYER_PREFS_KEY);
             PlayerPrefs.Save();
         }
     }
 
+    private Variables inkVariables = new Variables();
     void Start()
     {
         // Build speaker map
         BuildSpeakerMap();
 
-        // Load saved NPC-specific variables
-        LoadSavedVariables();
-        
-        // Also load global variables (don't clear them)
-        LoadGlobalVariables();
+        //Initaialize Ink Variables
+        inkVariables.SetKeys(PLAYER_PREFS_KEY, GLOBAL_KEY);
+        inkVariables.Load();
         
         panel.SetActive(false);
         foreach (var btn in choiceButtons)
             btn.gameObject.SetActive(false);
     }
 
-    void Update()
-    {
-        if (Keyboard.current.eKey.wasPressedThisFrame && panel.activeSelf)
-        {
-            OnAdvanceKey();
+
+    private class Variables {
+        private Dictionary<string, InkVariableEntry> _value;
+        private string playerPrefsKey;
+        private string globalKey;
+
+        public Variables() {
+            playerPrefsKey = "";
+            globalKey = "";
+            _value = new Dictionary<string, InkVariableEntry>();
         }
-    }
 
-    void OnAdvanceKey()
-    {
-        if (story == null) return;
+        public void SetKeys(string playerPrefsKey, string globalKey) {
+            this.playerPrefsKey = playerPrefsKey;
+            this.globalKey = globalKey;
+        }
 
-        if (isTyping)
-        {
-            StopTypingCoroutine();
-            textBox.text = lastLine;
-            isTyping = false;
+        public void Set(string key, InkVariableEntry value) {
+            _value[key] = value;
+        }
+        public void Set(string key, object value) {
+            if (string.IsNullOrEmpty(key)) return;
 
-            if (story.currentChoices != null && story.currentChoices.Count > 0)
-            {
-                ShowChoices();
+            var entry = new InkVariableEntry { name = key };
+
+            (entry.type, entry.value) = value switch {
+                bool b  => ("bool",  b ? "true" : "false"),
+                int i   => ("int",   i.ToString()),
+                float f => ("float", f.ToString("R")),
+                _       => ("string", value?.ToString() ?? "")
+            };
+            
+            Set(key, entry);
+        }
+
+        public bool TryGet(string key, out InkVariableEntry value) {
+            return _value.TryGetValue(key, out value);
+        }
+
+        public Dictionary<string, InkVariableEntry>  getAll() {
+            return _value;
+        }
+
+        public void Load() {
+            Clear();
+            LoadFromKey(playerPrefsKey);
+            LoadFromKey(globalKey);
+        }
+
+        private void LoadFromKey(string key) {
+            if (!PlayerPrefs.HasKey(key))
                 return;
+
+            string jsonString = PlayerPrefs.GetString(key);
+            if (string.IsNullOrEmpty(jsonString))
+                return;
+
+            var collection = JsonUtility.FromJson<InkVariableCollection>(jsonString);
+            if (collection?.variables == null)
+                return;
+
+            foreach (var e in collection.variables) {
+                if (!string.IsNullOrEmpty(e.name))
+                    _value[e.name] = e;
             }
-
-            if (story.canContinue)
-                TryAutoAdvance();
-
-            return;
         }
 
-        if (story.currentChoices.Count > 0) return;
+        public void Save() {
+            var collection = new InkVariableCollection {
+                variables = new List<InkVariableEntry>()
+            };
 
-        if (story.canContinue)
-        {
-            ContinueStory();
-            return;
+            foreach (var kv in _value)
+                collection.variables.Add(kv.Value);
+
+            string json = JsonUtility.ToJson(collection);
+            PlayerPrefs.SetString(playerPrefsKey, json);
+            PlayerPrefs.Save();
         }
 
-        EndDialog();
+        public void Clear() {
+            _value.Clear();
+        }
     }
-
-    public void StartDialog()
-    {
-        IsAnyDialogActive = true; // 🔥 FLAGA NA POCZĄTKU
-
-        if (inkJSONAsset == null || string.IsNullOrEmpty(inkJSONAsset.text))
-        {
-            Debug.LogWarning("[InkDialogController] Brak przypisanego pliku Ink lub jest pusty.");
-            panel.SetActive(false);
-            return;
+    private bool skipDialog = false;
+    void Update() {
+        if (Keyboard.current.eKey.wasPressedThisFrame && panel.activeSelf) {
+            skipDialog=true;
         }
-
-        story = new Story(inkJSONAsset.text);
-
-        // Reload saved variables for the current dialogId (in case dialogId was changed just before StartDialog)
-        LoadSavedVariables();
-        LoadGlobalVariables();
-
-        // Apply saved persistent variables to this new story
-        ApplySavedVariablesToStory();
-
-        // Apply inspector-defined default variables if they aren't already persisted
-        if (defaultVariables != null)
-        {
-            foreach (var v in defaultVariables)
-            {
-                if (string.IsNullOrEmpty(v.name)) continue;
-                if (savedVariables.ContainsKey(v.name)) continue;
-
-                if (story.variablesState.GlobalVariableExistsWithName(v.name))
-                {
-                    story.variablesState[v.name] = ParseStringToObject(v.value);
-                }
-                else
-                {
-                    Debug.LogWarning($"[InkDialogController] Default variable '{v.name}' not declared in the Ink story for dialog '{dialogId}', skipping.");
-                }
-            }
-        }
-
-        // Zastosuj oczekujące zmienne (tylko te, które istnieją w story). Nie usuwamy tych, które nie istnieją —
-        // mogą dotyczyć innego story/ID i pozostaną w pending.
-        var keysToRemove = new List<string>();
-        foreach (var kv in pendingVariables)
-        {
-            if (story.variablesState.GlobalVariableExistsWithName(kv.Key))
-            {
-                story.variablesState[kv.Key] = kv.Value;
-                keysToRemove.Add(kv.Key);
-            }
-            else
-            {
-                Debug.LogWarning($"[InkDialogController] Pending variable '{kv.Key}' not declared in the Ink story for dialog '{dialogId}', keeping pending.");
-            }
-        }
-        foreach (var k in keysToRemove)
-            pendingVariables.Remove(k);
-
-        panel.SetActive(true);
-        DisablePlayerControls();
-        
-        // Emit OnDialogStarted event
-        OnDialogStarted?.Invoke();
-        
-        // Wyłącz PlayerInteraction script i interactionUI object
-        GameObject player = GameObject.FindWithTag("Player");
-        if (player != null)
-        {
-            PlayerInteraction playerInt = player.GetComponent<PlayerInteraction>();
-            if (playerInt != null)
-            {
-                playerInt.enabled = false;
-                if (playerInt.interactionUI != null)
-                    playerInt.interactionUI.SetActive(false);
-            }
-        }
-        
-        ContinueStory();
     }
 
     // Overload z zewnętrznym plikiem i zmiennymi
-    public void StartDialog(TextAsset inkAsset, Dictionary<string, object> initialVariables = null)
+    public void StartDialog(TextAsset inkAsset = null, Dictionary<string, object> initialVariables = null)
     {
-        IsAnyDialogActive = true; // 🔥 FLAGA NA POCZĄTKU
+        // Setup all global variables
+        IsAnyDialogActive = true; // 🔥 FLAGA NA POCZĄTKU - emoji in comment, clanker detected
+        if (inkAsset != null) {
+            inkJSONAsset = inkAsset;
+        }
 
-        inkJSONAsset = inkAsset;
         story = new Story(inkJSONAsset.text);
 
         // Reload saved variables for the current dialogId
-        LoadSavedVariables();
-        LoadGlobalVariables();
+        inkVariables.Load();
 
         // Apply saved persistent variables first
         ApplySavedVariablesToStory();
@@ -337,9 +309,15 @@ public class InkDialogController : MonoBehaviour
             foreach (var v in defaultVariables)
             {
                 if (string.IsNullOrEmpty(v.name)) continue;
-                if (savedVariables.ContainsKey(v.name)) continue;
+                if (inkVariables.TryGet(v.name,out InkVariableEntry value)) continue;
                 if (initialVariables != null && initialVariables.ContainsKey(v.name)) continue;
-                story.variablesState[v.name] = ParseStringToObject(v.value);
+                // last if statementr was copied from old function and i am nott sure if it is needed. inserted it just in case
+                if (story.variablesState.GlobalVariableExistsWithName(v.name)) {
+                    story.variablesState[v.name] = ParseStringToObject(v.value);
+                }
+                else {
+                    Debug.LogWarning($"[InkDialogController] Default variable '{v.name}' not declared in the Ink story for dialog '{dialogId}', skipping.");
+                }
             }
         }
 
@@ -379,142 +357,98 @@ public class InkDialogController : MonoBehaviour
             }
         }
         
-        ContinueStory();
+        StartCoroutine(DisplayDialog());
+        // ContinueStory();
     }
 
-    void ContinueStory()
-    {
-        CancelAutoAdvance();
-        foreach (var btn in choiceButtons)
-            btn.gameObject.SetActive(false);
-
-        if (story == null)
-        {
-            EndDialog();
-            return;
-        }
-
-        if (story.canContinue)
-        {
-            lastLine = story.Continue()?.Trim() ?? "";
-            ProcessTags();
-            StopTypingCoroutine();
-            typingCoroutine = StartCoroutine(TypeText(lastLine));
-
-            // Save any variables changed by the story so they persist
-            SaveStoryVariablesToPrefs();
-
-            if (!story.canContinue && (story.currentChoices == null || story.currentChoices.Count == 0))
-                ScheduleAutoEnd();
-        }
-        else if (story.currentChoices != null && story.currentChoices.Count > 0)
-        {
-            ShowChoices();
-        }
-        else
-        {
-            EndDialog();
-        }
-    }
-
-    IEnumerator TypeText(string text)
-    {
-        isTyping = true;
-        textBox.text = "";
-
-        foreach (char c in text)
-        {
-            textBox.text += c;
-            yield return new WaitForSecondsRealtime(textSpeed);
-        }
-
-        isTyping = false;
-        typingCoroutine = null;
-
-        if (story == null) yield break;
-
-        if (story.canContinue)
-            TryAutoAdvance();
-        else if (story.currentChoices != null && story.currentChoices.Count > 0)
-            ShowChoices();
-    }
-
-    void ShowChoices()
-    {
+    IEnumerator displayChoices() {
+        bool pickedAnswear = false;
         var choices = story.currentChoices;
+
+        // #NOTE - are these two loops necessary
         for (int i = 0; i < choiceButtons.Length; i++)
             choiceButtons[i].gameObject.SetActive(false);
 
-        for (int i = 0; i < choices.Count && i < 4; i++)
-        {
+        for (int i = 0; i < choices.Count && i < 4; i++) {
             choiceLabels[i].text = choices[i].text;
             choiceButtons[i].gameObject.SetActive(true);
 
             int choiceIndex = i;
             choiceButtons[i].onClick.RemoveAllListeners();
-            choiceButtons[i].onClick.AddListener(() => OnChoice(choiceIndex));
+            choiceButtons[i].onClick.AddListener(() => {
+                // dissable buttons
+                foreach (var btn in choiceButtons)
+                    btn.gameObject.SetActive(false);
+                // set choice in story
+                story.ChooseChoiceIndex(choiceIndex);
+                // hide cursor
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+                // end corutine
+                pickedAnswear = true;
+            });
         }
 
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+    
+        yield return new WaitUntil(()=> pickedAnswear);
     }
 
-    void TryAutoAdvance()
-    {
-        if (autoAdvanceDelay > 0)
-            autoAdvanceRoutine = StartCoroutine(AutoAdvance());
-    }
+    IEnumerator DisplayDialog() {
+        while (story.canContinue) {     
+            lastLine = story.Continue()?.Trim() ?? "";
+            ProcessTags();
 
-    void LoadSavedVariables()
-    {
-        savedVariables.Clear();
-        if (!PlayerPrefs.HasKey(PlayerPrefsKey))
-            return;
-        string json = PlayerPrefs.GetString(PlayerPrefsKey);
-        if (string.IsNullOrEmpty(json)) return;
-        var collection = JsonUtility.FromJson<InkVariableCollection>(json);
-        if (collection == null || collection.variables == null) return;
-        foreach (var e in collection.variables)
-        {
-            if (string.IsNullOrEmpty(e.name)) continue;
-            savedVariables[e.name] = e;
+            yield return StartCoroutine(TypeText(lastLine));
+
+            if (autoAdvanceDelay != 0 && !skipDialog) {
+                yield return Delay(autoAdvanceDelay) ;
+            }
+
+            if (story.currentChoices != null && story.currentChoices.Count > 0) {
+                yield return StartCoroutine(displayChoices());
+                // #NOTE - saving variables here may be necessary in future 
+            }
         }
+
+        SaveStoryVariablesToPrefs();
+        EndDialog();
     }
 
-    void LoadGlobalVariables()
-    {
-        // Load global variables that should persist across all dialogs
-        string globalKey = "InkVariables_global_v1";
-        if (!PlayerPrefs.HasKey(globalKey))
-            return;
-        string json = PlayerPrefs.GetString(globalKey);
-        if (string.IsNullOrEmpty(json)) return;
-        var collection = JsonUtility.FromJson<InkVariableCollection>(json);
-        if (collection == null || collection.variables == null) return;
-        foreach (var e in collection.variables)
-        {
-            if (string.IsNullOrEmpty(e.name)) continue;
-            // Add to savedVariables so they get applied to story
-            savedVariables[e.name] = e;
+    IEnumerator Delay(float timeout) {
+        float elapsed = 0f;
+        while (elapsed < timeout && !skipDialog) {
+            elapsed += Time.deltaTime;
+            yield return null; // wait one frame
         }
+        skipDialog = false;
     }
 
-    void SaveSavedVariables()
+    IEnumerator TypeText(string text)
     {
-        var collection = new InkVariableCollection();
-        foreach (var kv in savedVariables)
-            collection.variables.Add(kv.Value);
-        string json = JsonUtility.ToJson(collection);
-        PlayerPrefs.SetString(PlayerPrefsKey, json);
-        PlayerPrefs.Save();
+        textBox.text = "";
+        foreach (char c in text) {   
+            // skip typing
+            if (skipDialog) {
+                textBox.text = text;
+                skipDialog = false;
+                yield break;
+            }
+
+            textBox.text += c;
+            yield return new WaitForSecondsRealtime(textSpeed);
+        }
+        yield break;
     }
 
+    //#NOTE - propably useles 
     public void ClearSavedVariables()
     {
-        savedVariables.Clear();
-        if (PlayerPrefs.HasKey(PlayerPrefsKey))
+        inkVariables.Clear();
+        if (PlayerPrefs.HasKey(PLAYER_PREFS_KEY))
         {
-            PlayerPrefs.DeleteKey(PlayerPrefsKey);
+            PlayerPrefs.DeleteKey(PLAYER_PREFS_KEY);
             PlayerPrefs.Save();
         }
     }
@@ -522,13 +456,13 @@ public class InkDialogController : MonoBehaviour
     void ApplySavedVariablesToStory()
     {
         if (story == null) return;
-        
+
         // Apply all saved variables (including global ones loaded in LoadGlobalVariables)
-        foreach (var kv in savedVariables)
+        foreach (var kv in inkVariables.getAll())
         {
             var entry = kv.Value;
             if (string.IsNullOrEmpty(entry.name)) continue;
-            object parsed = ParseSavedValue(entry.type, entry.value);
+            object parsed = ParseStringToObject(entry.value);
 
             try
             {
@@ -550,31 +484,8 @@ public class InkDialogController : MonoBehaviour
         }
     }
 
-    object ParseSavedValue(string type, string value)
-    {
-        if (type == "bool")
-        {
-            return value == "1" || value.ToLower() == "true";
-        }
-        else if (type == "int")
-        {
-            if (int.TryParse(value, out int vi)) return vi;
-            return 0;
-        }
-        else if (type == "float")
-        {
-            if (float.TryParse(value, out float vf)) return vf;
-            return 0f;
-        }
-        else // string
-        {
-            return value ?? "";
-        }
-    }
-
     // Parse a plain string into bool/int/float/string for default values
-    object ParseStringToObject(string value)
-    {
+    object ParseStringToObject(string value) {
         if (string.IsNullOrEmpty(value)) return "";
         var vLower = value.ToLower();
         if (vLower == "true" || vLower == "false")
@@ -584,40 +495,12 @@ public class InkDialogController : MonoBehaviour
         return value;
     }
 
-    void SaveVariableToDict(string name, object value)
-    {
-        if (string.IsNullOrEmpty(name)) return;
-        var entry = new InkVariableEntry();
-        entry.name = name;
-        if (value is bool b)
-        {
-            entry.type = "bool";
-            entry.value = b ? "true" : "false";
-        }
-        else if (value is int i)
-        {
-            entry.type = "int";
-            entry.value = i.ToString();
-        }
-        else if (value is float f)
-        {
-            entry.type = "float";
-            entry.value = f.ToString("R");
-        }
-        else
-        {
-            entry.type = "string";
-            entry.value = value?.ToString() ?? "";
-        }
-        savedVariables[name] = entry;
-    }
-
     void SaveStoryVariablesToPrefs()
     {
         if (story == null) return;
         try
         {
-            Debug.Log($"[InkDialogController] 🔥 SaveStoryVariablesToPrefs() - Zapisuję zmienne do klucza: {PlayerPrefsKey}");
+            Debug.Log($"[InkDialogController] 🔥 SaveStoryVariablesToPrefs() - Zapisuję zmienne do klucza: {PLAYER_PREFS_KEY}");
             
             // story.variablesState enumerates variable names (strings), so iterate names
             foreach (string varName in story.variablesState)
@@ -625,38 +508,12 @@ public class InkDialogController : MonoBehaviour
                 object val = null;
                 try { val = story.variablesState[varName]; } catch { val = null; }
                 Debug.Log($"[InkDialogController] Saving: {varName} = {val}");
-                SaveVariableToDict(varName, val);
+                inkVariables.Set(varName, val);
             }
-            SaveSavedVariables();
+            inkVariables.Save();
             Debug.Log($"[InkDialogController] ✅ Wszystkie zmienne zapisane do PlayerPrefs");
         }
         catch { }
-    }
-
-    IEnumerator AutoAdvance()
-    {
-        yield return new WaitForSecondsRealtime(autoAdvanceDelay);
-        if (!isTyping) ContinueStory();
-    }
-
-    void ScheduleAutoEnd()
-    {
-        autoAdvanceRoutine = StartCoroutine(AutoEnd());
-    }
-
-    IEnumerator AutoEnd()
-    {
-        yield return new WaitForSecondsRealtime(autoAdvanceDelay);
-        EndDialog();
-    }
-
-    void CancelAutoAdvance()
-    {
-        if (autoAdvanceRoutine != null)
-        {
-            StopCoroutine(autoAdvanceRoutine);
-            autoAdvanceRoutine = null;
-        }
     }
 
     void BuildSpeakerMap()
@@ -801,25 +658,7 @@ public class InkDialogController : MonoBehaviour
         UnityEngine.SceneManagement.SceneManager.LoadScene("BattleScene");
     }
 
-    void StopTypingCoroutine()
-    {
-        if (typingCoroutine != null)
-        {
-            StopCoroutine(typingCoroutine);
-            typingCoroutine = null;
-        }
-    }
-
-    void OnChoice(int choiceIndex)
-    {
-        story.ChooseChoiceIndex(choiceIndex);
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Locked;
-        ContinueStory();
-    }
-
-    void EndDialog()
-    {
+    void EndDialog() {
         panel.SetActive(false);
         textBox.text = "";
 
@@ -859,6 +698,8 @@ public class InkDialogController : MonoBehaviour
     /// Publiczna metoda do wymuszenia zamknięcia dialogu PRZED zmianą sceny.
     /// Zapewnia, że flaga IsAnyDialogActive zostanie poprawnie ustawiona na false.
     /// </summary>
+    
+    //#NOTE - this function might be broken and/or useless 
     public void ForceEndDialog()
     {
         Debug.Log("[InkDialogController] 🔥 ForceEndDialog() called - wymuszam zamknięcie dialogu");
@@ -866,8 +707,8 @@ public class InkDialogController : MonoBehaviour
         // Jeśli dialog jest aktywny - zamknij go poprawnie
         if (IsDialogActive)
         {
-            StopTypingCoroutine();
-            CancelAutoAdvance();
+            // StopTypingCoroutine();
+            // CancelAutoAdvance();
             EndDialog();
             Debug.Log("[InkDialogController] ✅ Dialog zamknięty poprawnie");
         }
@@ -936,8 +777,8 @@ public class InkDialogController : MonoBehaviour
         }
 
         // Also persist the change so it becomes remembered across sessions
-        SaveVariableToDict(varName, value);
-        SaveSavedVariables();
+        inkVariables.Set(varName, value);
+        inkVariables.Save();
     }
 
     // 🔥 NOWA METODA: Bezpieczna zmiana ID i opcjonalny reset (tylko pierwszy raz na starcie)
@@ -947,15 +788,14 @@ public class InkDialogController : MonoBehaviour
         if (!string.IsNullOrEmpty(dialogId) && dialogId != newId)
         {
             // Zapisz zmienne z PAMIĘCI (savedVariables) nie ze story (bo story może być null)
-            SaveSavedVariables();
+            inkVariables.Save();
             Debug.Log($"[InkDialogController] Zapisano zmienne dla starego ID: {dialogId}");
         }
         
         dialogId = newId;
         
         // Załaduj zmienne dla nowego ID
-        LoadSavedVariables();
-        LoadGlobalVariables();
+        inkVariables.Load();
         
         Debug.Log($"[InkDialogController] Zmieniono ID na: {newId}, załadowano zmienne z PlayerPrefs");
         
@@ -964,7 +804,7 @@ public class InkDialogController : MonoBehaviour
         {
             string keyToClear = $"InkVariables_{newId}_v1";
             PlayerPrefs.DeleteKey(keyToClear);
-            savedVariables.Clear();
+            inkVariables.Clear();
             pendingVariables.Clear();
             _resetNPCsThisSession.Add(newId); // Oznacz że już resetowaliśmy tego NPC
             Debug.Log($"[InkDialogController] Reset danych dla: {keyToClear} (pierwszy raz w sesji)");
@@ -984,9 +824,9 @@ public class InkDialogController : MonoBehaviour
         }
     
         // Jeśli dialog nie jest otwarty — bierz z zapisanych zmiennych (PlayerPrefs)
-        if (savedVariables.TryGetValue(varName, out var entry))
+        if (inkVariables.TryGet(varName, out var entry))
         {
-            object parsed = ParseSavedValue(entry.type, entry.value);
+            object parsed = ParseStringToObject(entry.value);
             return (T)parsed;
         }
     
@@ -994,10 +834,4 @@ public class InkDialogController : MonoBehaviour
         return default;
     }
 
-    void OnDisable()
-    {
-        StopTypingCoroutine();
-        CancelAutoAdvance();
-        EnablePlayerControls();
-    }
 }
