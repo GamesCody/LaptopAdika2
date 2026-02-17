@@ -60,7 +60,7 @@ public class TerminalGameManager : MonoBehaviour
         // Jeśli mamy przypisane ID drzwi do włamania - zapisz stan w GameStateManager
         if (!string.IsNullOrEmpty(breakableDoorID) && GameStateManager.Instance != null)
         {
-            GameStateManager.Instance.SetBreakableDoorState(breakableDoorID, true);
+            GameStateManager.Instance.setDoorState(breakableDoorID, DoorController.doorStates.open);
             Debug.Log($"[TerminalGameManager] Zapisano stan włamanych drzwi: {breakableDoorID} = true");
         }
         

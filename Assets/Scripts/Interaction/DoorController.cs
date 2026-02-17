@@ -1,67 +1,90 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-public class DoorController : MonoBehaviour, IInteractable, IDoorState
+public class DoorController : MonoBehaviour, IInteractable
 {
     public string doorID = "Door_1";
     public Animator animator;
+    public doorStates doorState= doorStates.closed;
 
-    public bool isOpen = false;
+    public enum doorStates {
+        open,
+        closed,
+        locked
+    };
 
-    public string GetDescription()
-    {
-        return isOpen ? "Zamknij drzwi (E)" : "Otwórz drzwi (E)";
+    [Header("Minigra")]
+    [SerializeField] private string minigameSceneName = "Linux";
+    
+    public string GetDescription() {
+        switch (doorState) {
+           case doorStates.closed:
+                return "Otwórz drzwi (E)";
+           case doorStates.open:
+                return "Zamknij drzwi (E)";
+           case doorStates.locked:
+                return "Włam się (E)";
+            default:
+                Debug.LogError($"IPOSSIBLE STATE REACHED {doorState}");
+                return "IPOSSIBLE_STATE";
+        }
     }
 
-    public bool CanInteract()
-    {
+    public bool CanInteract() {
         return true; // Drzwi można zawsze otwierać/zamykać
     }
-    public void SetDoorState(bool open, Quaternion rotation)
-    {
-        Debug.Log($"[DoorController] SetDoorState called for {doorID}: open={open}");
-        isOpen = open;
-        transform.rotation = rotation;
-        if (animator != null)
-        {
-            animator.SetBool("IsOpen", isOpen);
+
+    public void Interact() {
+        switch (doorState) {
+           case doorStates.closed:
+                doorState = doorStates.open;
+                break;
+           case doorStates.open:
+                doorState = doorStates.closed;
+                break;
+           case doorStates.locked:
+                // ETAP 1: Włamywanie - załaduj minigrę
+                Debug.Log($"[BreakableDoorController] Włamywanie drzwi: {doorID}");
+                
+                // Zapisz pozycję gracza przed zmianą sceny
+                if (PlayerPositionManager.Instance != null) {
+                    PlayerPositionManager.Instance.SavePlayerPositionNow();
+                    Debug.Log("[BreakableDoorController] Zapisano pozycję gracza");
+                }
+
+                // Załaduj scenę minigry
+                SceneManager.LoadScene(minigameSceneName);
+                break;
+            default:
+                Debug.LogError($"IPOSSIBLE STATE REACHED {doorState}");
+                break;
         }
-        else
-        {
+
+        playAnimation(doorState);
+
+    }
+
+    private void Start() {      
+        var tmp = GameStateManager.Instance.getDoorState(doorID);
+        doorState = tmp.state;
+        transform.rotation = tmp.rotation;
+
+        playAnimation(doorState);
+    }
+
+    private void playAnimation(doorStates state) { 
+        GameStateManager.Instance.setDoorState(doorID, doorState, transform);
+        bool animationState = false;
+        if (state == doorStates.open) {
+            animationState = true;
+        }
+
+        if (animator != null) {
+            animator.SetBool("IsOpen", animationState);
+        }
+        else {
             Debug.LogWarning($"[DoorController] Animator is null on {doorID} in SetDoorState");
         }
-        // Ustaw animator na odpowiedni klip/stanu
-        if (isOpen)
-        {
-            animator.Play("Closed"); // Ustaw na stan zamkniętych drzwi, nawet jeśli są otwarte
-        }
-        else
-        {
-            animator.Play("DoorIdle"); // Ustaw na stan zamkniętych drzwi
-        }
+            
     }
-    public void Interact()
-    {
-        isOpen = !isOpen;
-
-        if (animator != null)
-            animator.SetBool("IsOpen", isOpen);
-
-        Debug.Log($"[DoorController] Interact() -> state changed: {isOpen}");
-
-        // Zapis stanu
-        if (PlayerPositionManager.Instance != null)
-            PlayerPositionManager.Instance.SaveDoorState(doorID, isOpen, transform);
-    }
-
-    private void Start()
-    {
-        // Przywracanie stanu
-        if (PlayerPositionManager.Instance != null)
-            PlayerPositionManager.Instance.RestoreDoorState(doorID, this);
-
-        if (animator != null)
-            animator.SetBool("IsOpen", isOpen);
-    }
-
-
 }

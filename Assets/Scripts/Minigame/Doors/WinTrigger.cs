@@ -51,7 +51,7 @@ public class WinTrigger : MonoBehaviour
             // 🔥 Oznacz drzwi jako włamane w GameStateManager
             if (GameStateManager.Instance != null)
             {
-                GameStateManager.Instance.SetBreakableDoorState(doorID, true);
+                GameStateManager.Instance.setDoorState(doorID, DoorController.doorStates.closed);
                 Debug.Log($"[WinTrigger] Ustawiono stan drzwi: {doorID} = włamane");
             }
             

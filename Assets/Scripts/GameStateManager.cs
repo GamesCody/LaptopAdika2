@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-
+using Unity.Mathematics;
 using UnityEngine;
 
 using UnityEngine.SceneManagement;
@@ -34,14 +34,18 @@ public class GameStateManager : MonoBehaviour
 
     public string targetSceneName = "";
 
-
+    public class DoorState
+    {
+        public DoorController.doorStates state;
+        public Quaternion rotation;
+    }
 
     [Header("Lista ID + stan")]
 
     public List<ObjectState> objectStates = new List<ObjectState>();
 
     // 🔥 STAN WŁAMANYCH DRZWI - zapamiętywanie które drzwi zostały już włamane
-    private System.Collections.Generic.Dictionary<string, bool> breakableDoorStates = new System.Collections.Generic.Dictionary<string, bool>();
+    private Dictionary<string,  DoorState> breakableDoorStates = new Dictionary<string,  DoorState>();
     
     // 🔥 HEALTHVALUE Z MINIGRY - przechowywanie wartości zdrowia z minigry
     private int playerHealth = 0;
@@ -236,33 +240,16 @@ public class GameStateManager : MonoBehaviour
     }
 
     // 🔥 ZAPISZ STAN WŁAMANYCH DRZWI
-
-    public void SetBreakableDoorState(string doorID, bool hasBeenBroken)
-
-    {
-
-        breakableDoorStates[doorID] = hasBeenBroken;
-
-        Debug.Log($"[GSM] Zapisano stan włamanych drzwi: {doorID} = {hasBeenBroken}");
-
+    public void setDoorState(string doorID, DoorController.doorStates state, Transform doorTransform) {
+        breakableDoorStates[doorID] = new DoorState { state = state, rotation = doorTransform.rotation };  ;
     }
-
+    public void setDoorState(string doorID, DoorController.doorStates state) {
+        breakableDoorStates[doorID] = new DoorState { state = state, rotation = new Quaternion() }; 
+        Debug.LogError("saving state");
+    }
     // 🔥 ODCZYTAJ STAN WŁAMANYCH DRZWI
-
-    public bool GetBreakableDoorState(string doorID)
-
-    {
-
-        if (breakableDoorStates.ContainsKey(doorID))
-
-        {
-
-            return breakableDoorStates[doorID];
-
-        }
-
-        return false; // Domyślnie drzwi nie są włamane
-
+    public DoorState getDoorState(string doorID) {
+        return breakableDoorStates[doorID];
     }
 
     // 🔥 ZAPISZ HEALTHVALUE Z MINIGRY

@@ -17,8 +17,6 @@ public class PlayerPositionManager : MonoBehaviour
         public Quaternion rotation;
     }
 
-    private System.Collections.Generic.Dictionary<string, DoorState> doorStates = new System.Collections.Generic.Dictionary<string, DoorState>();
-
     [System.Serializable]
     public class NPCState
     {
@@ -101,32 +99,6 @@ public class PlayerPositionManager : MonoBehaviour
         {
             Debug.LogWarning("[PlayerPositionManager] Nie znaleziono gracza z tagiem 'Player'");
         }
-    }
-
-    public void SaveDoorState(string doorID, bool isOpen, Transform doorTransform)
-    {
-        doorStates[doorID] = new DoorState { isOpen = isOpen, rotation = doorTransform.rotation };
-        Debug.Log($"[PlayerPositionManager] Zapisano drzwi {doorID}: open={isOpen}, rot={doorTransform.rotation.eulerAngles}");
-    }
-
-    public bool RestoreDoorState(string doorID, IDoorState door)
-    {
-        if (doorStates.ContainsKey(doorID))
-        {
-            var state = doorStates[doorID];
-            if (door != null)
-            {
-                door.SetDoorState(state.isOpen, state.rotation);
-                Debug.Log($"[PlayerPositionManager] Przywrócono drzwi {doorID}: open={state.isOpen}, rot={state.rotation.eulerAngles}");
-                return true;
-            }
-            else
-            {
-                Debug.LogWarning($"[PlayerPositionManager] Nie można przywrócić drzwi {doorID}: przekazany obiekt jest null.");
-            }
-        }
-
-        return false;
     }
 
     public void SaveNPCTransform(string npcID, Transform npcTransform)
