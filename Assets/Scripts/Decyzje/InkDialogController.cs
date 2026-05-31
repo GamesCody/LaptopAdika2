@@ -36,6 +36,7 @@ public class InkDialogController : MonoBehaviour
     [Header("Settings")]
     public float textSpeed = 0.03f;
     public float autoAdvanceDelay = 1.5f;
+    public bool pauseWorldDuringDialog = true;
 
     // =========================================================
     // 🔥 NOWE: SYSTEM AUDIO (Dodane bez usuwania reszty)
@@ -111,6 +112,8 @@ public class InkDialogController : MonoBehaviour
 
     private bool prevCursorVisible = false;
     private CursorLockMode prevCursorLockState = CursorLockMode.None;
+    private float prevTimeScale = 1f;
+    private float prevFixedDeltaTime = 0.02f;
 
     // GLOBALNA BLOKADA INTERAKCJI
     public bool IsDialogActive => panel != null && panel.activeSelf;
@@ -120,6 +123,14 @@ public class InkDialogController : MonoBehaviour
     
     // 🔥 Flaga do śledzenia czy już robiliśmy reset dla tego NPC w tej sesji
     private static HashSet<string> _resetNPCsThisSession = new HashSet<string>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticStateForPlayMode()
+    {
+        IsAnyDialogActive = false;
+        _globalGameStarted = false;
+        _resetNPCsThisSession.Clear();
+    }
 
     void Awake()
     {
@@ -161,12 +172,6 @@ public class InkDialogController : MonoBehaviour
             inkVariables.Clear();
             pendingVariables.Clear();
         }
-        else if (clearOnGameStart)
-        {
-            // Jeśli to nie jest pierwszy skrypt w tej sesji, czyścimy tylko klucz przypisany do TEGO konkretnego NPC
-            PlayerPrefs.DeleteKey(PLAYER_PREFS_KEY);
-            PlayerPrefs.Save();
-        }
     }
 
     private Variables inkVariables = new Variables();
@@ -176,7 +181,7 @@ public class InkDialogController : MonoBehaviour
         BuildSpeakerMap();
 
         //Initaialize Ink Variables
-        inkVariables.SetKeys(PLAYER_PREFS_KEY, GLOBAL_KEY);
+        RefreshVariableKeys();
         inkVariables.Load();
         
         panel.SetActive(false);
@@ -268,6 +273,12 @@ public class InkDialogController : MonoBehaviour
             _value.Clear();
         }
     }
+
+    void RefreshVariableKeys()
+    {
+        inkVariables.SetKeys(PLAYER_PREFS_KEY, GLOBAL_KEY);
+    }
+
     private bool skipDialog = false;
     void Update() {
         if (Keyboard.current.eKey.wasPressedThisFrame && panel.activeSelf) {
@@ -339,6 +350,7 @@ public class InkDialogController : MonoBehaviour
             pendingVariables.Remove(k);
 
         panel.SetActive(true);
+        PauseWorldIfNeeded();
         DisablePlayerControls();
         
         // Emit OnDialogStarted event
@@ -419,7 +431,7 @@ public class InkDialogController : MonoBehaviour
     IEnumerator Delay(float timeout) {
         float elapsed = 0f;
         while (elapsed < timeout && !skipDialog) {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             yield return null; // wait one frame
         }
         skipDialog = false;
@@ -669,6 +681,7 @@ public class InkDialogController : MonoBehaviour
 
         Cursor.visible = prevCursorVisible;
         Cursor.lockState = prevCursorLockState;
+        ResumeWorldIfNeeded();
 
         EnablePlayerControls();
         
@@ -691,6 +704,26 @@ public class InkDialogController : MonoBehaviour
         story = null;
         
         IsAnyDialogActive = false; // 🔥 FLAGA NA KOŃCU
+    }
+
+    void PauseWorldIfNeeded()
+    {
+        if (!pauseWorldDuringDialog)
+            return;
+
+        prevTimeScale = Time.timeScale;
+        prevFixedDeltaTime = Time.fixedDeltaTime;
+        Time.timeScale = 0f;
+        Time.fixedDeltaTime = 0f;
+    }
+
+    void ResumeWorldIfNeeded()
+    {
+        if (!pauseWorldDuringDialog)
+            return;
+
+        Time.timeScale = prevTimeScale;
+        Time.fixedDeltaTime = prevFixedDeltaTime;
     }
 
     // 🔥 NOWA PUBLICZNA METODA: Bezpieczne wymuszenie zamknięcia dialogu
@@ -781,38 +814,25 @@ public class InkDialogController : MonoBehaviour
         inkVariables.Save();
     }
 
-    // 🔥 NOWA METODA: Bezpieczna zmiana ID i opcjonalny reset (tylko pierwszy raz na starcie)
+    // Zmienia aktywne ID dialogu i wczytuje jego zapisany stan.
     public void SetupNPC(string newId, bool forceReset)
     {
         // 🔥 WAŻNE: Przed zmianą ID — zapisz zmienne ze starego ID do PlayerPrefs
         if (!string.IsNullOrEmpty(dialogId) && dialogId != newId)
         {
+            RefreshVariableKeys();
             // Zapisz zmienne z PAMIĘCI (savedVariables) nie ze story (bo story może być null)
             inkVariables.Save();
             Debug.Log($"[InkDialogController] Zapisano zmienne dla starego ID: {dialogId}");
         }
         
         dialogId = newId;
+        RefreshVariableKeys();
         
         // Załaduj zmienne dla nowego ID
         inkVariables.Load();
         
         Debug.Log($"[InkDialogController] Zmieniono ID na: {newId}, załadowano zmienne z PlayerPrefs");
-        
-        // Reset tylko raz na starcie gry dla każdego NPC - nie przy każdej interakcji!
-        if (forceReset && !_resetNPCsThisSession.Contains(newId))
-        {
-            string keyToClear = $"InkVariables_{newId}_v1";
-            PlayerPrefs.DeleteKey(keyToClear);
-            inkVariables.Clear();
-            pendingVariables.Clear();
-            _resetNPCsThisSession.Add(newId); // Oznacz że już resetowaliśmy tego NPC
-            Debug.Log($"[InkDialogController] Reset danych dla: {keyToClear} (pierwszy raz w sesji)");
-        }
-        else if (forceReset && _resetNPCsThisSession.Contains(newId))
-        {
-            Debug.Log($"[InkDialogController] Pominięto reset dla: {newId} (już resetowano w tej sesji)");
-        }
     }
 
     public T GetInkVariable<T>(string varName)

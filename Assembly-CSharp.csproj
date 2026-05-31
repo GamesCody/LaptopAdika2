@@ -42,7 +42,7 @@
     <UnityVersion>6000.2.6f2</UnityVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Analyzer Include="C:\Users\Judii\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.2.1\Analyzers\Microsoft.Unity.Analyzers.dll" />
+    <Analyzer Include="C:\Users\Judii\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.2.2\Analyzers\Microsoft.Unity.Analyzers.dll" />
     <Analyzer Include="D:\UNITY\6000.2.6f2\Editor\Data\Tools\Unity.SourceGenerators\Unity.SourceGenerators.dll" />
     <Analyzer Include="D:\UNITY\6000.2.6f2\Editor\Data\Tools\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
     <Analyzer Include="D:\UNITY\6000.2.6f2\Editor\Data\Tools\Unity.SourceGenerators\Unity.UIToolkit.SourceGenerator.dll" />
@@ -51,6 +51,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextEventHandler.cs" />
     <Compile Include="Assets\Scripts\Interaction\IInteractable.cs" />
     <Compile Include="Assets\TerminalMiniGame\scripts\InstructionManager.cs" />
+    <Compile Include="Assets\Scripts\Q1\DanielRitualPlacementSpot.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\EnvMapAnimator.cs" />
     <Compile Include="Assets\unityUJDgame-main\Assets\TutorialInfo\Scripts\Readme.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextSelector_A.cs" />
@@ -62,6 +63,7 @@
     <Compile Include="Assets\Scripts\Minigame\SpawnerLiczbBinarnych.cs" />
     <Compile Include="Assets\Scripts\Minigame\GravityStun.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\MovementGrid.cs" />
+    <Compile Include="Assets\Scripts\Dialog\CharacterActionSequence.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark02.cs" />
     <Compile Include="Assets\Scripts\Minigame\BookWallSpawner.cs" />
     <Compile Include="Assets\Scripts\Minigame\GP2.cs" />
@@ -79,6 +81,7 @@
     <Compile Include="Assets\SPRAWNA POSTAĆ UNITY + skrypt chodzenia 3rd person\playerHandler.cs" />
     <Compile Include="Assets\Scripts\Minigame\EnemyDMG.cs" />
     <Compile Include="Assets\Scripts\Minigame\GPUltimate.cs" />
+    <Compile Include="Assets\Scripts\Dialog\CharacterDialogLookAtPlayer.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_ExampleScript_01.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMPro_InstructionOverlay.cs" />
     <Compile Include="Assets\Scripts\Minigame\PinguAI.cs" />
@@ -95,6 +98,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexJitter.cs" />
     <Compile Include="Assets\TerminalMiniGame\scripts\CommandChecker.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_UiFrameRateCounter.cs" />
+    <Compile Include="Assets\Scripts\Dialog\CharacterActionRunner.cs" />
     <Compile Include="Assets\Scripts\Decyzje\InkVariableTransfer.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexZoom.cs" />
     <Compile Include="Assets\Scripts\Q1\SzymekBossFight.cs" />
@@ -113,9 +117,9 @@
     <Compile Include="Assets\Scripts\Minigame\DzialkoLaserowe.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextInfoDebugTool.cs" />
     <Compile Include="Assets\Scripts\Interaction\IPickable.cs" />
+    <Compile Include="Assets\Scripts\Q1\DanielRitualManager.cs" />
     <Compile Include="Assets\Scripts\Minigame\GP3.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexShakeA.cs" />
-    <Compile Include="Assets\Scripts\Interaction\BreakableDoorController.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark01_UGUI.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\SimpleScript.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark04.cs" />
@@ -137,11 +141,13 @@
     <Compile Include="Assets\Scripts\Menu\Menu.cs" />
     <Compile Include="Assets\Scripts\PlayerMovement.cs" />
     <Compile Include="Assets\Scripts\Minigame\KobyTrap.cs" />
+    <Compile Include="Assets\Scripts\Dialog\CharacterActionVariableTrigger.cs" />
     <Compile Include="Assets\Ink\Demos\Basic Demo\Scripts\BasicInkExample.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\GridMover.cs" />
     <Compile Include="Assets\Scripts\Decyzje\BossFight.cs" />
     <Compile Include="Assets\Scripts\Decyzje\MaciekVariable.cs" />
     <Compile Include="Assets\Scripts\Minigame\DzialkoLaseroweSpawner.cs" />
+    <Compile Include="Assets\Scripts\Dialog\CharacterActionAreaTrigger.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\DropdownSample.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexColorCycler.cs" />
     <Compile Include="Assets\Scripts\Interaction\Pickable.cs" />
@@ -149,7 +155,6 @@
     <Compile Include="Assets\Scripts\Minigame\GP1.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\ObjectSpin.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_PhoneNumberValidator.cs" />
-    <Compile Include="Assets\Scripts\Interaction\IDoorState.cs" />
     <Compile Include="Assets\Scripts\Interaction\PlayerInteraction.cs" />
     <Compile Include="Assets\Scripts\Minigame\Projectile.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TextConsoleSimulator.cs" />

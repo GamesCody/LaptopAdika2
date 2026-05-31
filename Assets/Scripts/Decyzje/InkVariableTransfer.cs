@@ -49,6 +49,14 @@ public class InkVariableTransfer : MonoBehaviour
     // 🔥 Flaga aby załadować BattleScene tylko raz
     private static bool _battleSceneLoadedThisSession = false;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticStateForPlayMode()
+    {
+        _variablesResetThisSession = false;
+        _skipAutoTriggerFrameCount = 0;
+        _battleSceneLoadedThisSession = false;
+    }
+
     void Awake()
     {
         // 🔥 RESET NA STARCIE GRY: Resetuj wszystkie flagi

@@ -1157,6 +1157,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b31424c733751a54891a43e6fd97561f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterLookAt
+  actionRunner: {fileID: 0}
 --- !u!114 &84889962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1169,7 +1170,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9739e480c77e7c54bb224328487e26c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterMoveTo
-  stoppingDistance: 0.5
+  actionRunner: {fileID: 0}
 --- !u!114 &84889963
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1182,9 +1183,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87bb4fc5f7cbafc45986535b4a69773d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Talk
-  dialogController: {fileID: 1280158601}
-  inkJSON: {fileID: 4900000, guid: a88e1473a1baa0b4a9cd60a158413b0e, type: 3}
-  idNPC: 0
+  kontrolerDialogu: {fileID: 1280158601}
+  idNpc: 0
+  dialogPowitalny: {fileID: 0}
+  dialogDomyslny: {fileID: 0}
+  priorytetDialoguPowitalnego: 1
+  flagaOdbytegoPowitania: intro_seen
+  regulySpecjalne: []
 --- !u!143 &84889964
 CharacterController:
   m_ObjectHideFlags: 0
@@ -4454,6 +4459,8 @@ GameObject:
   - component: {fileID: 415925734}
   - component: {fileID: 415925733}
   - component: {fileID: 415925732}
+  - component: {fileID: 415925738}
+  - component: {fileID: 415925737}
   m_Layer: 0
   m_Name: Cube (1)
   m_TagString: Untagged
@@ -4569,6 +4576,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &415925737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415925731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb042243ea58c134eb257a84aa4a1b73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DanielRitualPlacementSpot
+--- !u!114 &415925738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415925731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a85c5f546ccd1b74b8036811598415b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DanielRitualManager
+  danielTransform: {fileID: 0}
+  danielMoveTarget: {fileID: 0}
+  ritualAnchorOverride: {fileID: 0}
+  previewCandlePrefab: {fileID: 0}
+  placedCandlePrefab: {fileID: 0}
 --- !u!1 &417076146
 GameObject:
   m_ObjectHideFlags: 0
@@ -5894,10 +5930,7 @@ GameObject:
   - component: {fileID: 513801617}
   - component: {fileID: 513801616}
   - component: {fileID: 513801615}
-  - component: {fileID: 513801613}
-  - component: {fileID: 513801612}
   - component: {fileID: 513801611}
-  - component: {fileID: 513801618}
   m_Layer: 0
   m_Name: Szymek
   m_TagString: Untagged
@@ -5928,31 +5961,6 @@ MonoBehaviour:
   - {fileID: 1187503761}
   - {fileID: 6282258865590449241}
   ma_zapalki: 0
---- !u!114 &513801612
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 513801610}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b31424c733751a54891a43e6fd97561f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterLookAt
---- !u!114 &513801613
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 513801610}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9739e480c77e7c54bb224328487e26c5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterMoveTo
-  stoppingDistance: 0.5
 --- !u!143 &513801615
 CharacterController:
   m_ObjectHideFlags: 0
@@ -6022,21 +6030,6 @@ Transform:
   - {fileID: 147889069}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &513801618
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 513801610}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 87bb4fc5f7cbafc45986535b4a69773d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Talk
-  dialogController: {fileID: 1280158601}
-  inkJSON: {fileID: 4900000, guid: 665f809a181d6c9479e650b207a3aed1, type: 3}
-  idNPC: 0
 --- !u!1 &517995783
 GameObject:
   m_ObjectHideFlags: 0
@@ -7047,6 +7040,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b31424c733751a54891a43e6fd97561f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterLookAt
+  actionRunner: {fileID: 0}
 --- !u!114 &581951674
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7059,7 +7053,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9739e480c77e7c54bb224328487e26c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterMoveTo
-  stoppingDistance: 0.5
+  actionRunner: {fileID: 0}
 --- !u!143 &581951675
 CharacterController:
   m_ObjectHideFlags: 0
@@ -11018,8 +11012,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1293ee75c7a029b45833d8bfd28d8036, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  itemName: Laptop Macka
-  destroyOnPickup: 1
+  nazwaPrzedmiotu: Laptop Macka
+  zniszczPoPodniesieniu: 1
+  opisAkcji: zabierz
+  ustawZmiennaInkPoPodniesieniu: 0
+  kontrolerDialogu: {fileID: 0}
+  zakresZmiennejInk: 0
+  idDocelowegoNpc: 
+  nazwaZmiennejInk: 
+  typZmiennejInk: 0
+  wartoscZmiennejInk: true
+  wymagajWarunkuInk: 0
+  zakresWarunkuInk: 1
+  idNpcWarunku: 
+  nazwaWarunkuInk: 
+  typWarunkuInk: 0
+  operatorWarunkuInk: 0
+  oczekiwanaWartoscWarunkuInk: true
 --- !u!114 &894082978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11095,6 +11104,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatefulObject
   uniqueID: lap1
+--- !u!1 &903265462
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 903265463}
+  m_Layer: 0
+  m_Name: DanielSpaun
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &903265463
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 903265462}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 29.89, y: 0, z: 19.55}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &911871794
 GameObject:
   m_ObjectHideFlags: 0
@@ -12107,7 +12147,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   doorID: 1
   animator: {fileID: 999857372}
-  isOpen: 0
+  doorState: 1
+  minigameSceneName: Linux
 --- !u!95 &999857372
 Animator:
   serializedVersion: 7
@@ -14072,6 +14113,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b31424c733751a54891a43e6fd97561f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterLookAt
+  actionRunner: {fileID: 0}
 --- !u!114 &1187503763
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14084,7 +14126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9739e480c77e7c54bb224328487e26c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterMoveTo
-  stoppingDistance: 0.5
+  actionRunner: {fileID: 0}
 --- !u!143 &1187503765
 CharacterController:
   m_ObjectHideFlags: 0
@@ -14141,8 +14183,8 @@ Transform:
   m_GameObject: {fileID: 1187503761}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.9997041, z: -0, w: -0.024326352}
-  m_LocalPosition: {x: 36.955, y: -0.00000023841858, z: 13.354}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 36.883, y: 0.086933, z: 13.594}
+  m_LocalScale: {x: 0.75044, y: 0.90831, z: 0.84347}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1557477420}
@@ -15354,6 +15396,7 @@ MonoBehaviour:
   speakerNameText: {fileID: 2067555668}
   textSpeed: 0.03
   autoAdvanceDelay: 1.5
+  pauseWorldDuringDialog: 1
   audioSource: {fileID: 7098358686841663982}
   audioClips:
   - id: 1
@@ -18405,6 +18448,70 @@ Transform:
   - {fileID: 246864950}
   m_Father: {fileID: 354076661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1519776063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1519776065}
+  - component: {fileID: 1519776064}
+  m_Layer: 0
+  m_Name: NavMesh Surface
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1519776064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1519776063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 1479372276
+  m_CollectObjects: 0
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 0
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.016666668
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 23800000, guid: d638b1ec49e5a8f4ba87cf87f1cd9f20, type: 2}
+  m_BuildHeightMesh: 0
+--- !u!4 &1519776065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1519776063}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.31624, y: 2.03562, z: 3.25412}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1521035105
 GameObject:
   m_ObjectHideFlags: 0
@@ -18587,7 +18694,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   doorID: 1
   animator: {fileID: 1530713573}
-  isOpen: 0
+  doorState: 1
+  minigameSceneName: Linux
 --- !u!95 &1530713573
 Animator:
   serializedVersion: 7
@@ -25470,6 +25578,165 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2097510716}
   m_Mesh: {fileID: -6189620644323357723, guid: c62835ae33de7c643a7c29bf4dfda1ff, type: 3}
+--- !u!1 &2106723027
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2106723034}
+  - component: {fileID: 2106723033}
+  - component: {fileID: 2106723032}
+  - component: {fileID: 2106723031}
+  - component: {fileID: 2106723030}
+  - component: {fileID: 2106723029}
+  - component: {fileID: 2106723028}
+  m_Layer: 0
+  m_Name: Cube (4)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2106723028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106723027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb042243ea58c134eb257a84aa4a1b73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DanielRitualPlacementSpot
+--- !u!114 &2106723029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106723027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a85c5f546ccd1b74b8036811598415b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DanielRitualManager
+  danielTransform: {fileID: 0}
+  danielMoveTarget: {fileID: 0}
+  ritualAnchorOverride: {fileID: 0}
+  previewCandlePrefab: {fileID: 0}
+  placedCandlePrefab: {fileID: 0}
+--- !u!65 &2106723030
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106723027}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &2106723031
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106723027}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2106723032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106723027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a017b03fe142cc4589533ddf3858fbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CandleCollector
+  interactionRange: 2
+  dialogController: {fileID: 1280158601}
+  destroyOnPickup: 1
+  candleName: "\u015Awieca1"
+--- !u!33 &2106723033
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106723027}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &2106723034
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106723027}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 34.779, y: 0.7, z: 16.575024}
+  m_LocalScale: {x: 0.28031558, y: 0.65454, z: 0.14431249}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2110525486
 GameObject:
   m_ObjectHideFlags: 0
@@ -25991,10 +26258,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1028b6d2ff73704f9074ed7e0201555, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableDoorController
-  doorID: BreakableDoor_1
-  animator: {fileID: 2139996999}
-  isOpen: 0
-  minigameSceneName: DoorUnlock
 --- !u!1 &2145020656
 GameObject:
   m_ObjectHideFlags: 0
@@ -39136,8 +39399,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1293ee75c7a029b45833d8bfd28d8036, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  itemName: Laptop33
-  destroyOnPickup: 1
+  nazwaPrzedmiotu: Laptop33
+  zniszczPoPodniesieniu: 1
+  opisAkcji: zabierz
+  ustawZmiennaInkPoPodniesieniu: 0
+  kontrolerDialogu: {fileID: 0}
+  zakresZmiennejInk: 0
+  idDocelowegoNpc: 
+  nazwaZmiennejInk: 
+  typZmiennejInk: 0
+  wartoscZmiennejInk: true
+  wymagajWarunkuInk: 0
+  zakresWarunkuInk: 1
+  idNpcWarunku: 
+  nazwaWarunkuInk: 
+  typWarunkuInk: 0
+  operatorWarunkuInk: 0
+  oczekiwanaWartoscWarunkuInk: true
 --- !u!65 &835450540039853224
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -42716,8 +42994,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1293ee75c7a029b45833d8bfd28d8036, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Pickable
-  itemName: Laptop
-  destroyOnPickup: 0
+  nazwaPrzedmiotu: Laptop
+  zniszczPoPodniesieniu: 0
+  opisAkcji: zabierz
+  ustawZmiennaInkPoPodniesieniu: 0
+  kontrolerDialogu: {fileID: 0}
+  zakresZmiennejInk: 0
+  idDocelowegoNpc: 
+  nazwaZmiennejInk: 
+  typZmiennejInk: 0
+  wartoscZmiennejInk: true
+  wymagajWarunkuInk: 0
+  zakresWarunkuInk: 1
+  idNpcWarunku: 
+  nazwaWarunkuInk: 
+  typWarunkuInk: 0
+  operatorWarunkuInk: 0
+  oczekiwanaWartoscWarunkuInk: true
 --- !u!23 &1090374640272839511
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -47155,7 +47448,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   doorID: 1
   animator: {fileID: 6850196237662304118}
-  isOpen: 0
+  doorState: 1
+  minigameSceneName: Linux
 --- !u!1 &1365930027694217073
 GameObject:
   m_ObjectHideFlags: 0
@@ -59750,7 +60044,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9739e480c77e7c54bb224328487e26c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterMoveTo
-  stoppingDistance: 0.5
+  actionRunner: {fileID: 0}
 --- !u!114 &2209860130562967065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -59763,6 +60057,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b31424c733751a54891a43e6fd97561f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterLookAt
+  actionRunner: {fileID: 0}
 --- !u!95 &2209860130562967066
 Animator:
   serializedVersion: 7
@@ -59797,9 +60092,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87bb4fc5f7cbafc45986535b4a69773d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Talk
-  dialogController: {fileID: 1280158601}
-  inkJSON: {fileID: 4900000, guid: dc15f61a731ead6459d987d8fc12edee, type: 3}
-  idNPC: 1234
+  kontrolerDialogu: {fileID: 1280158601}
+  idNpc: 1234
+  dialogPowitalny: {fileID: 0}
+  dialogDomyslny: {fileID: 0}
+  priorytetDialoguPowitalnego: 1
+  flagaOdbytegoPowitania: intro_seen
+  regulySpecjalne: []
 --- !u!114 &2209860130562967068
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107309,6 +107608,7 @@ GameObject:
   - component: {fileID: 456676007089583655}
   - component: {fileID: 8309279315558198008}
   - component: {fileID: 9199484013295288506}
+  - component: {fileID: 9199484013295288507}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -116697,7 +116997,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   doorID: Door_402
   animator: {fileID: 5754023613080175328}
-  isOpen: 0
+  doorState: 1
+  minigameSceneName: Linux
 --- !u!33 &5754617711292869701
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -125551,8 +125852,11 @@ GameObject:
   - component: {fileID: 6657658955598229224}
   - component: {fileID: 6657658955598229223}
   - component: {fileID: 6657658955598229222}
-  - component: {fileID: 6657658955598229221}
-  - component: {fileID: 6657658955598229220}
+  - component: {fileID: 6657658955598229228}
+  - component: {fileID: 6657658955598229227}
+  - component: {fileID: 6657658955598229226}
+  - component: {fileID: 6657658955598229225}
+  - component: {fileID: 6657658955598229229}
   m_Layer: 0
   m_Name: Daniel
   m_TagString: Untagged
@@ -125813,7 +126117,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   doorID: 333
   animator: {fileID: 1925757959102632456}
-  isOpen: 0
+  doorState: 1
+  minigameSceneName: Linux
 --- !u!1 &6294387903755583565
 GameObject:
   m_ObjectHideFlags: 0
@@ -131654,8 +131959,8 @@ Transform:
   m_GameObject: {fileID: 6282258865590449241}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 36.914684, y: -0.00000023841858, z: 12.571025}
-  m_LocalScale: {x: 1.3, y: 1, z: 1.3}
+  m_LocalPosition: {x: 36.914684, y: 0.082, z: 12.571025}
+  m_LocalScale: {x: 0.88144, y: 0.83864, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2365538627230547581}
@@ -131667,31 +131972,6 @@ Transform:
   - {fileID: 2014785621552225999}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6657658955598229220
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6282258865590449241}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b31424c733751a54891a43e6fd97561f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterLookAt
---- !u!114 &6657658955598229221
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6282258865590449241}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9739e480c77e7c54bb224328487e26c5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterMoveTo
-  stoppingDistance: 0.5
 --- !u!114 &6657658955598229222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -131704,9 +131984,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87bb4fc5f7cbafc45986535b4a69773d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Talk
-  dialogController: {fileID: 1280158601}
-  inkJSON: {fileID: 4900000, guid: a88e1473a1baa0b4a9cd60a158413b0e, type: 3}
-  idNPC: 0
+  kontrolerDialogu: {fileID: 1280158601}
+  idNpc: 6
+  dialogPowitalny: {fileID: 4900000, guid: ff09cfe2d0d0c5b499b5e82ae2cea80d, type: 3}
+  dialogDomyslny: {fileID: 4900000, guid: ac8fdcb1e145eb84c9c649c2add20e12, type: 3}
+  priorytetDialoguPowitalnego: 1
+  flagaOdbytegoPowitania: daniel_intro_seen
+  regulySpecjalne:
+  - nazwa: Ritual Ready To Light
+    dialog: {fileID: 4900000, guid: 650ba8486b804a4e9af5ae0af6e0e3b8, type: 3}
+    odtworzTylkoRaz: 0
+    flagaOdegrania: 
+    warunki:
+    - zakres: 0
+      idKonkretnegoNpc: 
+      nazwaZmiennej: daniel_ritual_stage
+      typZmiennej: 1
+      operatorWarunku: 2
+      oczekiwanaWartosc: 2
+  - nazwa: Ritual Placement
+    dialog: {fileID: 4900000, guid: 2c0e6a6d4d7943b885fe5fe3dd2fd6a1, type: 3}
+    odtworzTylkoRaz: 0
+    flagaOdegrania: 
+    warunki:
+    - zakres: 0
+      idKonkretnegoNpc: 
+      nazwaZmiennej: daniel_ritual_stage
+      typZmiennej: 1
+      operatorWarunku: 2
+      oczekiwanaWartosc: 1
 --- !u!143 &6657658955598229223
 CharacterController:
   m_ObjectHideFlags: 0
@@ -131726,7 +132032,7 @@ CharacterController:
   m_Enabled: 1
   serializedVersion: 3
   m_Height: 2
-  m_Radius: 0.5
+  m_Radius: 0.3
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
@@ -131754,6 +132060,124 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6657658955598229225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6282258865590449241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38af6d6d27887c24c9635639d5d23f46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterActionVariableTrigger
+  actionSequence: {fileID: 6657658955598229228}
+  triggerOnce: 1
+  triggerOnRisingEdgeOnly: 1
+  checkInterval: 0.2
+  dialogController: {fileID: 1280158601}
+  variableScope: 1
+  npcId: npc_6
+  variableName: daniel_should_move
+  variableType: 0
+  conditionOperator: 0
+  expectedValue: true
+  verboseLogging: 1
+--- !u!114 &6657658955598229226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6282258865590449241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfb12ad579a4fb848a82be07cd89abd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterActionRunner
+  moveSpeed: 2.5
+  rotationSpeed: 6
+  stoppingDistance: 0.1
+  preferNavMeshAgent: 1
+  allowPartialNavMeshPath: 1
+  navMeshTargetSnapRadius: 2
+  navMeshStartupSnapRadius: 4
+  allowDirectMovementFallback: 0
+  verboseLogging: 1
+  animator: {fileID: 0}
+  walkingBoolName: isWalking
+--- !u!114 &6657658955598229227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6282258865590449241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f181dbd918ea9440b0cfbc736f19a01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterDialogLookAtPlayer
+  talk: {fileID: 6657658955598229222}
+  dialogController: {fileID: 1280158601}
+  actionRunner: {fileID: 6657658955598229226}
+  lookTarget: {fileID: 3774653420464286611}
+  restoreIdleRotationWhenDialogEnds: 1
+  useDialogEvents: 1
+--- !u!114 &6657658955598229228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6282258865590449241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048872fe6cda00a479801d24c68651c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterActionSequence
+  defaultActor: {fileID: 6282258865590449241}
+  playOnStart: 0
+  runOnlyOnce: 1
+  verboseLogging: 1
+  steps:
+  - actionType: 1
+    actorOverride: {fileID: 0}
+    targetTransform: {fileID: 0}
+    targetObject: {fileID: 903265462}
+    componentName: 
+    activeState: 0
+    duration: 0
+  - actionType: 3
+    actorOverride: {fileID: 0}
+    targetTransform: {fileID: 0}
+    targetObject: {fileID: 4551331514189410601}
+    componentName: 
+    activeState: 0
+    duration: 0
+--- !u!195 &6657658955598229229
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6282258865590449241}
+  m_Enabled: 1
+  m_AgentTypeID: 1479372276
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 1
 --- !u!23 &6658819684630487709
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -134851,9 +135275,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87bb4fc5f7cbafc45986535b4a69773d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Talk
-  dialogController: {fileID: 1280158601}
-  inkJSON: {fileID: 4900000, guid: 9eeb9ed3c191a2c4e94fd4a638b77b6a, type: 3}
-  idNPC: 123
+  kontrolerDialogu: {fileID: 1280158601}
+  idNpc: 123
+  dialogPowitalny: {fileID: 0}
+  dialogDomyslny: {fileID: 0}
+  priorytetDialoguPowitalnego: 1
+  flagaOdbytegoPowitania: intro_seen
+  regulySpecjalne: []
 --- !u!114 &6844556023926951304
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -134866,7 +135294,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9739e480c77e7c54bb224328487e26c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterMoveTo
-  stoppingDistance: 0.5
+  actionRunner: {fileID: 0}
 --- !u!114 &6844556023926951305
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -134879,6 +135307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b31424c733751a54891a43e6fd97561f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterLookAt
+  actionRunner: {fileID: 0}
 --- !u!114 &6844556023926951307
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -151223,7 +151652,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   doorID: Door_401
   animator: {fileID: 7878695043254552902}
-  isOpen: 0
+  doorState: 1
+  minigameSceneName: Linux
 --- !u!95 &7878695043254552902
 Animator:
   serializedVersion: 7
@@ -172763,6 +173193,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5495902117074765545, guid: c62835ae33de7c643a7c29bf4dfda1ff, type: 3}
+--- !u!114 &9199484013295288507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5178116593709452883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 1
+  m_Area: 1
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 0
+  m_ApplyToChildren: 1
+  m_AffectedAgents: f46d2d58
 --- !u!33 &9201800309305220455
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -173387,6 +173837,7 @@ SceneRoots:
   - {fileID: 695998067}
   - {fileID: 8045759195421737816}
   - {fileID: 415925736}
+  - {fileID: 2106723034}
   - {fileID: 1078794226}
   - {fileID: 1643699971}
   - {fileID: 6657658955598229219}
@@ -173394,5 +173845,7 @@ SceneRoots:
   - {fileID: 513801617}
   - {fileID: 1187503767}
   - {fileID: 581951677}
+  - {fileID: 903265463}
   - {fileID: 8286883710857486738}
   - {fileID: 543450652966970654}
+  - {fileID: 1519776065}

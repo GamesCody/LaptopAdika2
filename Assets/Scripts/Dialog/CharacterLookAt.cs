@@ -1,53 +1,23 @@
 using UnityEngine;
-using System.Collections;
 
 public class CharacterLookAt : MonoBehaviour
 {
-    private Transform lookTarget;
-    private float lookDuration;
-    private Coroutine lookCoroutine;
+    [SerializeField] private CharacterActionRunner actionRunner;
+
+    private void Awake()
+    {
+        if (actionRunner == null)
+            actionRunner = GetComponent<CharacterActionRunner>();
+
+        if (actionRunner == null)
+            actionRunner = gameObject.AddComponent<CharacterActionRunner>();
+    }
 
     public void LookAtTarget(Transform target, float duration)
     {
-        if (lookCoroutine != null)
-            StopCoroutine(lookCoroutine);
+        if (actionRunner == null || target == null)
+            return;
 
-        lookTarget = target;
-        lookDuration = duration;
-        lookCoroutine = StartCoroutine(LookCoroutine());
-    }
-
-    IEnumerator LookCoroutine()
-    {
-        float elapsed = 0f;
-
-        while (elapsed < lookDuration && lookTarget != null)
-        {
-            // Oblicz kierunek do celu
-            Vector3 direction = lookTarget.position - transform.position;
-            direction.y = 0; // Nie patrzmy w górę/dół, tylko w poziomie
-
-            if (direction.magnitude > 0.01f)
-            {
-                // Obrót w kierunku celu
-                Quaternion targetRotation = Quaternion.LookRotation(direction);
-                transform.rotation = Quaternion.Lerp(
-                    transform.rotation,
-                    targetRotation,
-                    Time.deltaTime * 3f // Szybkość obrotu
-                );
-            }
-
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-
-        lookCoroutine = null;
-    }
-
-    void OnDisable()
-    {
-        if (lookCoroutine != null)
-            StopCoroutine(lookCoroutine);
+        actionRunner.LookAtTarget(target, duration);
     }
 }

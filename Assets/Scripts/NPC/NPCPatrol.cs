@@ -4,9 +4,11 @@ using UnityEngine.AI;
 
 public class NPCPatrol : MonoBehaviour
 {
-    public string npcID = "NPC_1"; // Ustaw unikalny identyfikator w Inspectorze
+    public string npcID = "NPC_1";
     public Transform[] patrolPoints;
     public float waitTime = 2f;
+
+    [SerializeField] private bool restoreSavedStateOnStart = false;
 
     private NavMeshAgent agent;
     private int currentPointIndex = 0;
@@ -14,32 +16,33 @@ public class NPCPatrol : MonoBehaviour
     private bool playerInRange = false;
     private Transform player;
 
-    void Start()
+    private void Start()
     {
         agent = GetComponent<NavMeshAgent>();
 
-        // Przywróć pozycję i rotację NPC po zmianie sceny
-        if (PlayerPositionManager.Instance != null)
+        if (restoreSavedStateOnStart && PlayerPositionManager.Instance != null)
             PlayerPositionManager.Instance.RestoreNPCTransform(npcID, transform);
 
-        // Poczekaj 1 frame, zanim zaczniesz patrolować
         StartCoroutine(StartPatrolNextFrame());
     }
 
-    IEnumerator StartPatrolNextFrame()
+    private IEnumerator StartPatrolNextFrame()
     {
-        yield return null; // Poczekaj jedną klatkę
+        yield return null;
         GoToNextPoint();
     }
 
-    void Update()
+    private void Update()
     {
+        if (agent == null || !enabled)
+            return;
+
         if (playerInRange && player != null)
         {
             agent.isStopped = true;
 
             Vector3 direction = player.position - transform.position;
-            direction.y = 0;
+            direction.y = 0f;
             if (direction.magnitude > 0.1f)
             {
                 Quaternion lookRotation = Quaternion.LookRotation(direction);
@@ -60,9 +63,9 @@ public class NPCPatrol : MonoBehaviour
         }
     }
 
-    void GoToNextPoint()
+    private void GoToNextPoint()
     {
-        if (patrolPoints.Length == 0)
+        if (agent == null || patrolPoints == null || patrolPoints.Length == 0)
             return;
 
         agent.isStopped = false;
@@ -70,23 +73,23 @@ public class NPCPatrol : MonoBehaviour
         currentPointIndex = (currentPointIndex + 1) % patrolPoints.Length;
     }
 
-    void OnTriggerEnter(Collider other)
+    private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            playerInRange = true;
-            player = other.transform;
-        }
+        if (!other.CompareTag("Player"))
+            return;
+
+        playerInRange = true;
+        player = other.transform;
     }
 
-    void OnTriggerExit(Collider other)
+    private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            playerInRange = false;
-            player = null;
-            GoToNextPoint();
-        }
+        if (!other.CompareTag("Player"))
+            return;
+
+        playerInRange = false;
+        player = null;
+        GoToNextPoint();
     }
 
     public void SaveState()

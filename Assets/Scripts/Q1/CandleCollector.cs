@@ -2,107 +2,101 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Skrypt dla świecy - pozwala zbierać świece za pomocą klawisza E
-/// Liczę zebane świece i aktualizuję zmienną w Ink
+/// Skrypt dla swiecy - pozwala zbierac swiece za pomoca klawisza E.
+/// Liczy zebrane swiece i synchronizuje licznik z Ink.
 /// </summary>
 public class CandleCollector : MonoBehaviour
 {
+    private const string CandleCountKey = "candleCount";
+    private const string DanielNpcId = "npc_6";
+    private const string DanielMoveVariableName = "daniel_should_move";
+
     [SerializeField] private float interactionRange = 2f;
     [SerializeField] private InkDialogController dialogController;
     [SerializeField] private bool destroyOnPickup = true;
-    [SerializeField] private string candleName = "Świeca";
-    
-    private bool isNearPlayer = false;
+    [SerializeField] private string candleName = "Swieca";
+
+    private static bool sessionInitialized = false;
+
     private bool isCollected = false;
     private Transform player;
 
-    void Start()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticStateForPlayMode()
     {
-        // Znaleźć dialog controller jeśli nie ma przypisanego
+        sessionInitialized = false;
+    }
+
+    private void Start()
+    {
         if (dialogController == null)
             dialogController = FindObjectOfType<InkDialogController>();
-        
-        // Znaleźć gracza (wyszukaj tag Player)
+
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
         if (playerObject != null)
             player = playerObject.transform;
-        
-        // RESETUJ ZMIENNE SCENY NA STARCIE
-        // Czyść zmienne z poprzedniej sesji
-        PlayerPrefs.DeleteKey("candleCount");
-        PlayerPrefs.DeleteKey("candlesResetOnScene");
-        
-        // Resetuj zmienne w InkDialogController
-        if (dialogController != null)
-        {
-            dialogController.SetInkVariable("liczba_swiec", 0);
-            Debug.Log("[CandleCollector] 🔄 Resetowano: liczba_swiec = 0");
-        }
-        
-        PlayerPrefs.Save();
-        Debug.Log("[CandleCollector] 🔄 Resetowano PlayerPrefs na starcie sceny");
+
+        InitializeSessionState();
+        SyncInkCounterFromPrefs();
     }
 
-    void Update()
+    private void Update()
     {
-        if (isCollected || player == null) return;
+        if (isCollected || player == null || Keyboard.current == null)
+            return;
 
-        // Sprawdzić odległość do gracza
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
-        
-        if (distanceToPlayer <= interactionRange)
-        {
-            // Gracz jest blisko
-            isNearPlayer = true;
-            
-            // Sprawdzić naciśnięcie E
-            if (Keyboard.current.eKey.wasPressedThisFrame)
-            {
-                CollectCandle();
-            }
-        }
-        else
-        {
-            isNearPlayer = false;
-        }
+        if (distanceToPlayer <= interactionRange && Keyboard.current.eKey.wasPressedThisFrame)
+            CollectCandle();
+    }
+
+    private void InitializeSessionState()
+    {
+        if (sessionInitialized)
+            return;
+
+        PlayerPrefs.DeleteKey(CandleCountKey);
+        PlayerPrefs.Save();
+        InkVariableTransfer.WriteVariableBool(DanielNpcId, DanielMoveVariableName, false);
+        sessionInitialized = true;
+
+        Debug.Log("[CandleCollector] Rozpoczecie nowej sesji Play - wyzerowano licznik swiec.");
+    }
+
+    private void SyncInkCounterFromPrefs()
+    {
+        if (dialogController == null)
+            return;
+
+        int currentCandleCount = PlayerPrefs.GetInt(CandleCountKey, 0);
+        dialogController.SetInkVariable("liczba_swiec", currentCandleCount);
+        Debug.Log($"[CandleCollector] Zsynchronizowano liczbe swiec z Ink: {currentCandleCount}");
     }
 
     private void CollectCandle()
     {
         isCollected = true;
         Debug.Log($"[CandleCollector] Zebrano: {candleName}");
-        
-        // Pobierz aktualną liczbę świec z PlayerPrefs (przechowywanie licznika)
-        int currentCandleCount = PlayerPrefs.GetInt("candleCount", 0);
-        
-        // Zwiększ licznik
-        currentCandleCount++;
-        Debug.Log($"[CandleCollector] Liczba świec: {currentCandleCount}/3");
-        
-        // Zapisz w PlayerPrefs
-        PlayerPrefs.SetInt("candleCount", currentCandleCount);
+
+        int currentCandleCount = PlayerPrefs.GetInt(CandleCountKey, 0) + 1;
+        Debug.Log($"[CandleCollector] Liczba swiec: {currentCandleCount}/3");
+
+        PlayerPrefs.SetInt(CandleCountKey, currentCandleCount);
         PlayerPrefs.Save();
-        
-        // Ustaw zmienną w Ink
+
         if (dialogController != null)
         {
             dialogController.SetInkVariable("liczba_swiec", currentCandleCount);
-            Debug.Log($"[CandleCollector] Ustawiono zmienną Ink: liczba_swiec = {currentCandleCount}");
+            Debug.Log($"[CandleCollector] Ustawiono zmienna Ink: liczba_swiec = {currentCandleCount}");
         }
-        
-        // Zniszcz świecę
+
         if (destroyOnPickup)
-        {
             Destroy(gameObject);
-        }
         else
-        {
             gameObject.SetActive(false);
-        }
     }
 
-    // Wizualna wskazówka że gracz jest w zasięgu
-    void OnDrawGizmosSelected()
+    private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, interactionRange);
