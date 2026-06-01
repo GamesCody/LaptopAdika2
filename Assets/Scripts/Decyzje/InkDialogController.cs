@@ -570,6 +570,10 @@ public class InkDialogController : MonoBehaviour
             {
                 OnBossFightTriggered();
             }
+            else if (tag == "enableDanielCandles")
+            {
+                OnEnableDanielCandles();
+            }
         }
 
         // Emit event with current line and speaker
@@ -661,6 +665,38 @@ public class InkDialogController : MonoBehaviour
         StartCoroutine(LoadBattleSceneCoroutine());
 
         Debug.Log("[InkDialogController] 🎉 Boss fight aktywowany!");
+    }
+
+    void OnEnableDanielCandles()
+    {
+        CandleTakerUltimateSystem candleSystem = FindCandleTakerUltimateSystem();
+        if (candleSystem == null)
+        {
+            Debug.LogWarning("[InkDialogController] Nie znaleziono CandleTakerUltimateSystem w scenie. Dodaj ten skrypt do obiektu w scene i podepnij 3 swiece w Inspectorze.");
+            return;
+        }
+
+        Debug.Log($"[InkDialogController] Uruchamiam CandleTakerUltimateSystem na obiekcie '{candleSystem.gameObject.name}'.");
+        candleSystem.ActivateCandles();
+    }
+
+    CandleTakerUltimateSystem FindCandleTakerUltimateSystem()
+    {
+        CandleTakerUltimateSystem activeSystem = FindObjectOfType<CandleTakerUltimateSystem>();
+        if (activeSystem != null)
+            return activeSystem;
+
+        CandleTakerUltimateSystem[] allSystems = Resources.FindObjectsOfTypeAll<CandleTakerUltimateSystem>();
+        foreach (CandleTakerUltimateSystem system in allSystems)
+        {
+            if (system == null)
+                continue;
+
+            if (system.gameObject.scene.IsValid())
+                return system;
+        }
+
+        return null;
     }
 
     // 🔥 Coroutine do opóźnionego załadowania sceny

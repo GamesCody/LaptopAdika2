@@ -13,6 +13,7 @@ VAR daniel_should_move = false
     { liczba_swiec < 3:
         # speaker: Daniel
         Znajdz wszystkie swiece, potrzebujemy ich! Mamy ich obecnie {liczba_swiec}/3.
+        # enableDanielCandles
     - else:
         # speaker: Karol
         Masz wszystkie trzy? Idealnie... Czas zaczac rytual kompilacji!

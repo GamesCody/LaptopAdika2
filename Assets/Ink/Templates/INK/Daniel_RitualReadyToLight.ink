@@ -11,6 +11,6 @@ VAR daniel_candle_slot_3 = false
 
 === start ===
 # speaker: Daniel
-Swietnie, teraz czas je zapalic.
+Musisz je zapalic.
 
 -> END

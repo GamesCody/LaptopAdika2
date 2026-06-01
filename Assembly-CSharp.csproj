@@ -113,6 +113,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\ShaderPropAnimator.cs" />
     <Compile Include="Assets\Scripts\NPC\NPCPatrol.cs" />
     <Compile Include="Assets\Scripts\Interaction\IToggleable.cs" />
+    <Compile Include="Assets\Scripts\Q1\CandleTakerUltimateSystem.cs" />
     <Compile Include="Assets\Scripts\Dialogi\DialogTriggerUI.cs" />
     <Compile Include="Assets\Scripts\Minigame\DzialkoLaserowe.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextInfoDebugTool.cs" />
