@@ -28,6 +28,7 @@ Nie panikuj. Mamy plan. Genialny plan. Ty pomozesz nam zebrac skladniki, a my za
 
 # speaker: Karol
 Ogarnij nam swiece porozrzucane po mapie. Konkretnie 3, wtedy wroc.
+# enableDanielCandles
 
 ~ czy_zna_plan = true
 -> END

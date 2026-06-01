@@ -8,6 +8,11 @@ using UnityEngine.Serialization;
 /// </summary>
 public class Pickable : MonoBehaviour, IPickable
 {
+    private const string DanielNpcId = "npc_6";
+    private const string DanielCandleCountVariableName = "liczba_swiec";
+    private const string DanielMoveVariableName = "daniel_should_move";
+    private const string DanielCandleCountKey = "candleCount";
+
     public enum InkVariableScope
     {
         [InspectorName("Biezacy dialog")]
@@ -82,12 +87,26 @@ public class Pickable : MonoBehaviour, IPickable
     [SerializeField] private OperatorWarunku operatorWarunkuInk = OperatorWarunku.IsTrue;
     [SerializeField] private string oczekiwanaWartoscWarunkuInk = "true";
 
+    [Header("Daniel Candle Quest")]
+    [SerializeField] private bool liczJakoSwieceDaniela = false;
+    [SerializeField] private bool verboseCandleLogging = true;
+
     private bool isProcessing = false;
+    private static bool danielCandleSessionInitialized = false;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetPickableStaticState()
+    {
+        danielCandleSessionInitialized = false;
+    }
 
     private void Awake()
     {
         if (kontrolerDialogu == null)
             kontrolerDialogu = FindObjectOfType<InkDialogController>();
+
+        if (liczJakoSwieceDaniela)
+            InitializeDanielCandleSession();
     }
 
     public string GetItemName()
@@ -98,7 +117,7 @@ public class Pickable : MonoBehaviour, IPickable
     public string GetPickDescription()
     {
         string opis = string.IsNullOrWhiteSpace(opisAkcji) ? "zabierz" : opisAkcji;
-        return $"E {opis} ({nazwaPrzedmiotu})";
+        return $"{opis} ({nazwaPrzedmiotu})";
     }
 
     public bool CanPick()
@@ -130,12 +149,47 @@ public class Pickable : MonoBehaviour, IPickable
         if (inventory != null)
             inventory.AddItem(nazwaPrzedmiotu);
 
+        ApplyDanielCandleQuestProgress();
         ApplyInkVariableIfNeeded();
 
         if (zniszczPoPodniesieniu)
             Destroy(gameObject);
         else
             gameObject.SetActive(false);
+    }
+
+    private void InitializeDanielCandleSession()
+    {
+        if (danielCandleSessionInitialized)
+            return;
+
+        PlayerPrefs.DeleteKey(DanielCandleCountKey);
+        PlayerPrefs.Save();
+
+        InkVariableTransfer.WriteVariableBool(DanielNpcId, DanielMoveVariableName, false);
+        InkVariableTransfer.WriteVariableInt(DanielNpcId, DanielCandleCountVariableName, 0);
+        danielCandleSessionInitialized = true;
+
+        if (verboseCandleLogging)
+            Debug.Log("[Pickable] Rozpoczecie nowej sesji Play - wyzerowano licznik swiec Daniela.");
+    }
+
+    private void ApplyDanielCandleQuestProgress()
+    {
+        if (!liczJakoSwieceDaniela)
+            return;
+
+        int currentCandleCount = PlayerPrefs.GetInt(DanielCandleCountKey, 0) + 1;
+        PlayerPrefs.SetInt(DanielCandleCountKey, currentCandleCount);
+        PlayerPrefs.Save();
+
+        InkVariableTransfer.WriteVariableInt(DanielNpcId, DanielCandleCountVariableName, currentCandleCount);
+
+        if (kontrolerDialogu != null)
+            kontrolerDialogu.SetInkVariable(DanielCandleCountVariableName, currentCandleCount);
+
+        if (verboseCandleLogging)
+            Debug.Log($"[Pickable] Swieca Daniela zebrana. liczba_swiec = {currentCandleCount}");
     }
 
     private void ApplyInkVariableIfNeeded()
