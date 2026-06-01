@@ -33,6 +33,7 @@ Nie panikuj. Mamy plan. Genialny plan. Ty pomożesz nam zebrać składniki, a my
 
 # speaker: Karol
 Ogarnij nam świece porozrzucane po mapie. Konkretnie 3, wtedy wróć.
+# enableDanielCandles
 
 ~ czy_zna_plan = true
 -> END
@@ -41,6 +42,7 @@ Ogarnij nam świece porozrzucane po mapie. Konkretnie 3, wtedy wróć.
 { liczba_swiec < 3:
     # speaker: Daniel
     Znajdź wszystkie świece, potrzebujemy ich! Mamy ich obecnie {liczba_swiec}/3.
+    # enableDanielCandles
 - else:
     # speaker: Karol
     Masz wszystkie trzy? Idealnie... Czas zacząć rytuał kompilacji!
