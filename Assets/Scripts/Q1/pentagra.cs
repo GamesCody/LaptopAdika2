@@ -1,161 +1,134 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 
 public class pentagra : MonoBehaviour
 {
+    private const float DefaultTriggerEnterDelay = 2f;
+
     [Header("Obiekt do aktywacji")]
-    [SerializeField] private GameObject objectToActivate; // Przypisz obiekt w inspektorze
-    
-    [Header("Pojawienie się drugiego obiektu")]
+    [SerializeField] private GameObject objectToActivate;
+
+    [Header("Pojawienie sie drugiego obiektu")]
     [SerializeField] private GameObject spawnObjectOnActivate;
-    
+
     [Header("Trigger - kamera i blokada ruchu")]
-    [SerializeField] private GameObject newCamera; // Nowa kamera do aktywacji
-    
+    [SerializeField] private GameObject newCamera;
+
     [Header("Ustawienia")]
-    [SerializeField] private bool activateOnlyOnce = true; // Aktywuj tylko raz
-    [SerializeField] private string nextSceneName = "BattleScene2"; // Scena do załadowania
-    [SerializeField] private float delayBeforeSceneChange = 4f; // Opóźnienie w sekundach
-    
+    [SerializeField] private bool activateOnlyOnce = true;
+    [SerializeField] private string nextSceneName = "BattleScene2";
+    [SerializeField] private float triggerEnterDelay = DefaultTriggerEnterDelay;
+    [SerializeField] private float delayBeforeSceneChange = 4f;
+
     private bool hasActivated = false;
+    private bool playerInsideTrigger = false;
     private PlayerMovement playerMovement;
     private Camera mainCamera;
+    private Coroutine triggerEnterCoroutine;
 
-    void Start()
+    private void Start()
     {
-        // 📷 Upewnij się że nowa kamera jest wyłączona na starcie
         if (newCamera != null)
-        {
             newCamera.SetActive(false);
-            Debug.Log("[pentagra] Nowa kamera wyłączona na starcie");
-        }
     }
 
-    void Update()
-    {
-        
-    }
-    
-    /// <summary>
-    /// Trigger collider - gdy gracz dotknie
-    /// </summary>
     private void OnTriggerEnter(Collider collision)
     {
-        // Sprawdź czy to gracz
-        if (collision.CompareTag("Player"))
-        {
-            Debug.Log("[pentagra] Gracz dotknął pentagram!");
-            
-            // Sprawdź czy już aktywowaliśmy
-            if (activateOnlyOnce && hasActivated)
-            {
-                Debug.Log("[pentagra] Już aktywowano, ignoruję");
-                return;
-            }
-            
-            // 🔒 Zablokuj poruszanie gracza
-            playerMovement = collision.GetComponent<PlayerMovement>();
-            if (playerMovement != null)
-            {
-                playerMovement.enabled = false;
-                Debug.Log("[pentagra] Zablokowano PlayerMovement");
-            }
-            
-            // 📷 Wyłącz główną kamerę
-            mainCamera = Camera.main;
-            if (mainCamera != null)
-            {
-                mainCamera.gameObject.SetActive(false);
-                Debug.Log("[pentagra] Wyłączono główną kamerę");
-            }
-            
-            // 📷 Włącz nową kamerę
-            if (newCamera != null)
-            {
-                newCamera.SetActive(true);
-                Debug.Log("[pentagra] Włączono nową kamerę");
-            }
-            
-            // Aktywuj główny obiekt
-            if (objectToActivate != null)
-            {
-                objectToActivate.SetActive(true);
-                
-                // Zapisz stan w GameStateManager
-                StatefulObject stateful = objectToActivate.GetComponent<StatefulObject>();
-                if (stateful != null && GameStateManager.Instance != null)
-                {
-                    GameStateManager.Instance.SetState(stateful.ID, true);
-                    Debug.Log($"[pentagra] Zapisano stan: {stateful.ID} = true");
-                }
-                
-                Debug.Log($"[pentagra] ✅ Uaktywniono: {objectToActivate.name}");
-            }
-            
-            // Pojawi się drugi obiekt
-            if (spawnObjectOnActivate != null)
-            {
-                spawnObjectOnActivate.SetActive(true);
-                
-                // Zapisz stan drugiego obiektu w GameStateManager
-                StatefulObject spawnStateful = spawnObjectOnActivate.GetComponent<StatefulObject>();
-                if (spawnStateful != null && GameStateManager.Instance != null)
-                {
-                    GameStateManager.Instance.SetState(spawnStateful.ID, true);
-                    Debug.Log($"[pentagra] Zapisano stan drugiego obiektu: {spawnStateful.ID} = true");
-                }
-                
-                Debug.Log($"[pentagra] ✅ Uaktywniono drugi obiekt: {spawnObjectOnActivate.name}");
-            }
-            
-            hasActivated = true;
-            
-            // ⏳ PO 4 SEKUNDACH ZMIEŃ SCENĘ
-            StartCoroutine(LoadSceneWithDelay());
-        }
+        if (!collision.CompareTag("Player"))
+            return;
+
+        if (activateOnlyOnce && hasActivated)
+            return;
+
+        playerInsideTrigger = true;
+
+        if (triggerEnterCoroutine != null)
+            StopCoroutine(triggerEnterCoroutine);
+
+        triggerEnterCoroutine = StartCoroutine(HandleTriggerEnterWithDelay(collision));
     }
-    
-    /// <summary>
-    /// Czeka 4 sekundy i załadowuje nową scenę
-    /// </summary>
+
+    private IEnumerator HandleTriggerEnterWithDelay(Collider collision)
+    {
+        if (triggerEnterDelay > 0f)
+            yield return new WaitForSeconds(triggerEnterDelay);
+
+        triggerEnterCoroutine = null;
+
+        if (!playerInsideTrigger)
+            yield break;
+
+        if (collision == null || !collision.CompareTag("Player"))
+            yield break;
+
+        ActivatePentagram(collision);
+    }
+
+    private void ActivatePentagram(Collider collision)
+    {
+        playerMovement = collision.GetComponent<PlayerMovement>();
+        if (playerMovement != null)
+            playerMovement.enabled = false;
+
+        mainCamera = Camera.main;
+        if (mainCamera != null)
+            mainCamera.gameObject.SetActive(false);
+
+        if (newCamera != null)
+            newCamera.SetActive(true);
+
+        if (objectToActivate != null)
+        {
+            objectToActivate.SetActive(true);
+
+            StatefulObject stateful = objectToActivate.GetComponent<StatefulObject>();
+            if (stateful != null && GameStateManager.Instance != null)
+                GameStateManager.Instance.SetState(stateful.ID, true);
+        }
+
+        if (spawnObjectOnActivate != null)
+        {
+            spawnObjectOnActivate.SetActive(true);
+
+            StatefulObject spawnStateful = spawnObjectOnActivate.GetComponent<StatefulObject>();
+            if (spawnStateful != null && GameStateManager.Instance != null)
+                GameStateManager.Instance.SetState(spawnStateful.ID, true);
+        }
+
+        hasActivated = true;
+        StartCoroutine(LoadSceneWithDelay());
+    }
+
     private IEnumerator LoadSceneWithDelay()
     {
-        Debug.Log($"[pentagra] ⏳ Czekam {delayBeforeSceneChange} sekund przed zmianą sceny...");
         yield return new WaitForSeconds(delayBeforeSceneChange);
-        Debug.Log($"[pentagra] 🎮 Ładuję scenę: {nextSceneName}");
         SceneManager.LoadScene(nextSceneName);
     }
-    
-    /// <summary>
-    /// Gdy gracz opuści trigger - odblokuj ruch, przywróć kamerę
-    /// </summary>
+
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (!other.CompareTag("Player"))
+            return;
+
+        playerInsideTrigger = false;
+
+        if (triggerEnterCoroutine != null)
         {
-            Debug.Log("[pentagra] Gracz opuścił trigger!");
-            
-            // 🔓 Odblokuj poruszanie gracza
-            if (playerMovement != null)
-            {
-                playerMovement.enabled = true;
-                Debug.Log("[pentagra] Odblokowali PlayerMovement");
-            }
-            
-            // 📷 Włącz główną kamerę
-            if (mainCamera != null)
-            {
-                mainCamera.gameObject.SetActive(true);
-                Debug.Log("[pentagra] Włączono główną kamerę");
-            }
-            
-            // 📷 Wyłącz nową kamerę
-            if (newCamera != null)
-            {
-                newCamera.SetActive(false);
-                Debug.Log("[pentagra] Wyłączono nową kamerę");
-            }
+            StopCoroutine(triggerEnterCoroutine);
+            triggerEnterCoroutine = null;
         }
+
+        if (!hasActivated)
+            return;
+
+        if (playerMovement != null)
+            playerMovement.enabled = true;
+
+        if (mainCamera != null)
+            mainCamera.gameObject.SetActive(true);
+
+        if (newCamera != null)
+            newCamera.SetActive(false);
     }
 }

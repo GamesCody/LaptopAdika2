@@ -25,6 +25,7 @@ public class GameStateManager : MonoBehaviour
 {
 
     public static GameStateManager Instance;
+    [SerializeField] private bool verboseLogging = false;
 
    
 
@@ -57,6 +58,12 @@ public class GameStateManager : MonoBehaviour
     private GameObject[] questDependentObjectsToDeactivate;
     private GameObject[] questDependentObjectsToActivate;
 
+    private void Log(string message)
+    {
+        if (verboseLogging)
+            Debug.Log(message);
+    }
+
 
 
     void Awake()
@@ -73,7 +80,7 @@ public class GameStateManager : MonoBehaviour
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Debug.Log("[GSM] Awake - registered and will persist across scenes");
+            Log("[GSM] Awake - registered and will persist across scenes");
 
         }
 
@@ -107,7 +114,7 @@ public class GameStateManager : MonoBehaviour
 
         {
 
-            Debug.Log($"[GSM] Scene '{scene.name}' ignored (target='{targetSceneName}').");
+            Log($"[GSM] Scene '{scene.name}' ignored (target='{targetSceneName}').");
 
             return;
 
@@ -115,7 +122,7 @@ public class GameStateManager : MonoBehaviour
 
 
 
-        Debug.Log($"[GSM] Scene loaded: {scene.name} - starting RestoreStates");
+        Log($"[GSM] Scene loaded: {scene.name} - starting RestoreStates");
 
         // odczekaj jedną klatkę, żeby scena była w pełni załadowana
 
@@ -129,7 +136,7 @@ public class GameStateManager : MonoBehaviour
 
     {
 
-        Debug.Log("[GSM] RestoreStates coroutine started");
+        Log("[GSM] RestoreStates coroutine started");
 
         yield return null; // czekamy jedną klatkę
 
@@ -167,7 +174,7 @@ public class GameStateManager : MonoBehaviour
 
                     so.gameObject.SetActive(objectStates[index].Active);
 
-                    Debug.Log($"[GSM] {so.ID} -> {objectStates[index].Active}");
+                    Log($"[GSM] {so.ID} -> {objectStates[index].Active}");
 
                 }
 
@@ -177,7 +184,7 @@ public class GameStateManager : MonoBehaviour
 
                     objectStates.Add(new ObjectState { ID = so.ID, Active = so.gameObject.activeSelf });
 
-                    Debug.Log($"[GSM] Added {so.ID} -> {so.gameObject.activeSelf}");
+                    Log($"[GSM] Added {so.ID} -> {so.gameObject.activeSelf}");
 
                 }
 
@@ -236,7 +243,7 @@ public class GameStateManager : MonoBehaviour
         
         string objectID = obj.name;
         SetState(objectID, activeState);
-        Debug.Log($"[GSM] 💾 SaveObjectState: {objectID} = {activeState}");
+        Log($"[GSM] 💾 SaveObjectState: {objectID} = {activeState}");
     }
 
     // 🔥 ZAPISZ STAN WŁAMANYCH DRZWI
@@ -260,7 +267,7 @@ public class GameStateManager : MonoBehaviour
 
         playerHealth = health;
 
-        Debug.Log($"[GSM] Zapisano playerHealth: {health}");
+        Log($"[GSM] Zapisano playerHealth: {health}");
 
     }
 
@@ -282,7 +289,7 @@ public class GameStateManager : MonoBehaviour
 
         playerWonPapierKamienNozyce = won;
 
-        Debug.Log($"[GSM] Zapisano playerWonPapierKamienNozyce: {won}");
+        Log($"[GSM] Zapisano playerWonPapierKamienNozyce: {won}");
 
     }
 
@@ -312,7 +319,7 @@ public class GameStateManager : MonoBehaviour
 
         questDependentObjectsToActivate = toActivate;
 
-        Debug.Log($"[GSM] Zarejestrowano obiekty zależne od questów: deactivate={toDeactivate?.Length ?? 0}, activate={toActivate?.Length ?? 0}");
+        Log($"[GSM] Zarejestrowano obiekty zależne od questów: deactivate={toDeactivate?.Length ?? 0}, activate={toActivate?.Length ?? 0}");
 
         
 
@@ -362,7 +369,7 @@ public class GameStateManager : MonoBehaviour
 
             
 
-            Debug.Log($"[GSM] ApplyQuestRequirements: czy_zna_plan={czyZnaPlan}, liczba_swiec={liczbaSwiec}");
+            Log($"[GSM] ApplyQuestRequirements: czy_zna_plan={czyZnaPlan}, liczba_swiec={liczbaSwiec}");
 
             
 
@@ -376,7 +383,7 @@ public class GameStateManager : MonoBehaviour
                     if (obj != null)
                     {
                         obj.SetActive(false);
-                        Debug.Log($"[GSM] ❌ SetActive(false): {obj.name}");
+                        Log($"[GSM] ❌ SetActive(false): {obj.name}");
                     }
                 }
             }
@@ -389,7 +396,7 @@ public class GameStateManager : MonoBehaviour
                     if (obj != null)
                     {
                         obj.SetActive(true);
-                        Debug.Log($"[GSM] ✅ SetActive(true): {obj.name}");
+                        Log($"[GSM] ✅ SetActive(true): {obj.name}");
                     }
                 }
             }
@@ -420,11 +427,11 @@ public class GameStateManager : MonoBehaviour
 
     {
 
-        Debug.Log("═══════════════════════════════════════════════════════");
+        Log("═══════════════════════════════════════════════════════");
 
-        Debug.Log("[GSM] 🔥 APPLY WIN STATE - Aktywuję/Dezaktywuję obiekty");
+        Log("[GSM] 🔥 APPLY WIN STATE - Aktywuję/Dezaktywuję obiekty");
 
-        Debug.Log("═══════════════════════════════════════════════════════");
+        Log("═══════════════════════════════════════════════════════");
 
         
 
@@ -448,7 +455,7 @@ public class GameStateManager : MonoBehaviour
 
                         statefulObj.enabled = false;
 
-                    Debug.Log($"[GSM] ❌ Deaktywowano (win): {obj.name}");
+                    Log($"[GSM] ❌ Deaktywowano (win): {obj.name}");
 
                 }
 
@@ -472,7 +479,7 @@ public class GameStateManager : MonoBehaviour
 
                     obj.SetActive(true);
 
-                    Debug.Log($"[GSM] ✅ AKTYWUJĘ (win): {obj.name}");
+                    Log($"[GSM] ✅ AKTYWUJĘ (win): {obj.name}");
 
                 }
 
@@ -486,7 +493,7 @@ public class GameStateManager : MonoBehaviour
 
         playerWonPapierKamienNozyce = false;
 
-        Debug.Log("[GSM] 🔄 Resetuję playerWonPapierKamienNozyce na false");
+        Log("[GSM] 🔄 Resetuję playerWonPapierKamienNozyce na false");
 
     }
 

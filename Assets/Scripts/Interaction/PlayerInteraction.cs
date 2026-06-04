@@ -8,6 +8,9 @@ public class PlayerInteraction : MonoBehaviour
     public float interactionDistance = 2f;
     public GameObject interactionUI;
     public TextMeshProUGUI interactionText;
+    [SerializeField] private bool useTextOutline = true;
+    [SerializeField] private Color outlineColor = Color.black;
+    [SerializeField] [Range(0f, 1f)] private float outlineWidth = 0.2f;
 
     private InkDialogController dialogController;
 
@@ -17,6 +20,8 @@ public class PlayerInteraction : MonoBehaviour
 
         if (mainCam == null)
             mainCam = Camera.main;
+
+        ApplyInteractionTextOutline();
     }
 
     private void OnEnable()
@@ -39,7 +44,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void ShowInteractionUI()
     {
-        if (interactionUI == null || InkDialogController.IsAnyDialogActive)
+        if (interactionUI == null || InkDialogController.IsAnyDialogActive || SzymekBossFight.IsMinigameTransitionActive)
             return;
 
         InteractionRay();
@@ -50,7 +55,7 @@ public class PlayerInteraction : MonoBehaviour
         if (interactionUI == null || interactionText == null)
             return;
 
-        if (InkDialogController.IsAnyDialogActive)
+        if (InkDialogController.IsAnyDialogActive || SzymekBossFight.IsMinigameTransitionActive)
         {
             interactionUI.SetActive(false);
             return;
@@ -123,5 +128,17 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         return hitSomething;
+    }
+
+    private void ApplyInteractionTextOutline()
+    {
+        if (!useTextOutline || interactionText == null || interactionText.fontSharedMaterial == null)
+            return;
+
+        Material outlinedMaterial = new Material(interactionText.fontSharedMaterial);
+        interactionText.fontSharedMaterial = outlinedMaterial;
+        interactionText.outlineColor = outlineColor;
+        interactionText.outlineWidth = outlineWidth;
+        interactionText.UpdateMeshPadding();
     }
 }

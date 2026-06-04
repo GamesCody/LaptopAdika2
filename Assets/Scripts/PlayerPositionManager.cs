@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 public class PlayerPositionManager : MonoBehaviour
 {
     public static PlayerPositionManager Instance;
+    [SerializeField] private bool verboseLogging = false;
 
     public Vector3 savedPosition;
     public Quaternion savedRotation;
@@ -46,6 +47,12 @@ public class PlayerPositionManager : MonoBehaviour
 
     [SerializeField] private System.Collections.Generic.List<TrackedObject> trackedObjects = new System.Collections.Generic.List<TrackedObject>();
 
+    private void Log(string message)
+    {
+        if (verboseLogging)
+            Debug.Log(message);
+    }
+
     void Awake()
     {
         if (Instance == null)
@@ -75,7 +82,7 @@ public class PlayerPositionManager : MonoBehaviour
         savedCameraLocalRotation = cameraTransform != null ? cameraTransform.localRotation : Quaternion.identity;
         hasSavedTransform = true;
 
-        Debug.Log($"[PlayerPositionManager] Zapisano: pos={savedPosition}, rot={savedRotation.eulerAngles}, camRot={savedCameraLocalRotation.eulerAngles}");
+        Log($"[PlayerPositionManager] Zapisano: pos={savedPosition}, rot={savedRotation.eulerAngles}, camRot={savedCameraLocalRotation.eulerAngles}");
     }
 
     /// <summary>
@@ -93,7 +100,7 @@ public class PlayerPositionManager : MonoBehaviour
                                        playerTransform.Find("CameraHolder");
             
             SavePlayerTransform(playerTransform, cameraTransform);
-            Debug.Log($"[PlayerPositionManager] Zapisano aktualną pozycję gracza");
+            Log($"[PlayerPositionManager] Zapisano aktualną pozycję gracza");
         }
         else
         {
@@ -104,7 +111,7 @@ public class PlayerPositionManager : MonoBehaviour
     public void SaveNPCTransform(string npcID, Transform npcTransform)
     {
         npcStates[npcID] = new NPCState { position = npcTransform.position, rotation = npcTransform.rotation };
-        Debug.Log($"[PlayerPositionManager] Zapisano NPC {npcID}: pos={npcTransform.position}, rot={npcTransform.rotation.eulerAngles}");
+        Log($"[PlayerPositionManager] Zapisano NPC {npcID}: pos={npcTransform.position}, rot={npcTransform.rotation.eulerAngles}");
     }
 
     public void RestoreNPCTransform(string npcID, Transform npcTransform)
@@ -114,7 +121,7 @@ public class PlayerPositionManager : MonoBehaviour
             var state = npcStates[npcID];
             npcTransform.position = state.position;
             npcTransform.rotation = state.rotation;
-            Debug.Log($"[PlayerPositionManager] Przywrócono NPC {npcID}: pos={state.position}, rot={state.rotation.eulerAngles}");
+            Log($"[PlayerPositionManager] Przywrócono NPC {npcID}: pos={state.position}, rot={state.rotation.eulerAngles}");
         }
     }
 
@@ -133,7 +140,7 @@ public class PlayerPositionManager : MonoBehaviour
             rotation = obj.transform.rotation,
             isActive = obj.activeSelf
         };
-        Debug.Log($"[PlayerPositionManager] Zapisano obiekt {objectID}: pos={obj.transform.position}, rot={obj.transform.rotation.eulerAngles}, active={obj.activeSelf}");
+        Log($"[PlayerPositionManager] Zapisano obiekt {objectID}: pos={obj.transform.position}, rot={obj.transform.rotation.eulerAngles}, active={obj.activeSelf}");
     }
 
     // 🔥 PRZYWRÓĆ STAN OBIEKTU
@@ -151,7 +158,7 @@ public class PlayerPositionManager : MonoBehaviour
             obj.transform.position = state.position;
             obj.transform.rotation = state.rotation;
             obj.SetActive(state.isActive);
-            Debug.Log($"[PlayerPositionManager] Przywrócono obiekt {objectID}: pos={state.position}, rot={state.rotation.eulerAngles}, active={state.isActive}");
+            Log($"[PlayerPositionManager] Przywrócono obiekt {objectID}: pos={state.position}, rot={state.rotation.eulerAngles}, active={state.isActive}");
         }
         else
         {
@@ -181,7 +188,7 @@ public class PlayerPositionManager : MonoBehaviour
                 Debug.LogWarning($"[PlayerPositionManager] Nie znaleziono obiektu o nazwie: {tracked.gameObjectName}");
             }
         }
-        Debug.Log($"[PlayerPositionManager] Zapisano {trackedObjects.Count} obiektów ze śledzenia");
+        Log($"[PlayerPositionManager] Zapisano {trackedObjects.Count} obiektów ze śledzenia");
     }
 
     // 🔥 AUTOMATYCZNE PRZYWRACANIE OBIEKTÓW Z LISTY
@@ -206,12 +213,12 @@ public class PlayerPositionManager : MonoBehaviour
                 Debug.LogWarning($"[PlayerPositionManager] Nie znaleziono obiektu do przywrócenia: {tracked.gameObjectName}");
             }
         }
-        Debug.Log($"[PlayerPositionManager] Przywrócono {trackedObjects.Count} obiektów ze śledzenia");
+        Log($"[PlayerPositionManager] Przywrócono {trackedObjects.Count} obiektów ze śledzenia");
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        Debug.Log($"[PlayerPositionManager] Załadowano scenę: {scene.name}");
+        Log($"[PlayerPositionManager] Załadowano scenę: {scene.name}");
         
         // Czekaj jedną klatkę aby obiekty się załadowały
         StartCoroutine(RestorePlayerTransformDelayed());
@@ -219,7 +226,7 @@ public class PlayerPositionManager : MonoBehaviour
 
     private void OnSceneUnloaded(Scene scene)
     {
-        Debug.Log($"[PlayerPositionManager] Rozładowuję scenę: {scene.name}");
+        Log($"[PlayerPositionManager] Rozładowuję scenę: {scene.name}");
         
         // Zapisz pozycję gracza przed zmianą sceny
         GameObject player = GameObject.FindWithTag("Player");
@@ -232,7 +239,7 @@ public class PlayerPositionManager : MonoBehaviour
                                        playerTransform.Find("CameraHolder");
             
             SavePlayerTransform(playerTransform, cameraTransform);
-            Debug.Log($"[PlayerPositionManager] Zapisano pozycję gracza przed zmianą sceny");
+            Log($"[PlayerPositionManager] Zapisano pozycję gracza przed zmianą sceny");
         }
         else
         {
@@ -269,7 +276,7 @@ public class PlayerPositionManager : MonoBehaviour
                     }
                 }
                 
-                Debug.Log($"[PlayerPositionManager] Przywrócono pozycję gracza: {savedPosition}, rotacja: {savedRotation.eulerAngles}");
+                Log($"[PlayerPositionManager] Przywrócono pozycję gracza: {savedPosition}, rotacja: {savedRotation.eulerAngles}");
             }
             else
             {
@@ -287,3 +294,4 @@ public class PlayerPositionManager : MonoBehaviour
         RestoreAllTrackedObjects();
     }
 }
+

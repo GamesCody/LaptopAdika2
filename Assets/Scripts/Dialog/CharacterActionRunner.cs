@@ -13,7 +13,7 @@ public class CharacterActionRunner : MonoBehaviour
     [SerializeField] private float navMeshTargetSnapRadius = 2f;
     [SerializeField] private float navMeshStartupSnapRadius = 4f;
     [SerializeField] private bool allowDirectMovementFallback = true;
-    [SerializeField] private bool verboseLogging = true;
+    [SerializeField] private bool verboseLogging = false;
 
     [Header("Animation")]
     [SerializeField] private Animator animator;
@@ -61,9 +61,6 @@ public class CharacterActionRunner : MonoBehaviour
 
     public void MoveToTarget(Vector3 targetPosition, float maxDuration = 0f)
     {
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionRunner] {name} MoveToTarget -> {targetPosition}");
-
         if (moveCoroutine != null)
             StopCoroutine(moveCoroutine);
 
@@ -153,9 +150,6 @@ public class CharacterActionRunner : MonoBehaviour
 
     private IEnumerator MoveRoutine(Vector3 targetPosition, float maxDuration)
     {
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionRunner] {name} MoveRoutine start. currentPos={transform.position}, targetPos={targetPosition}, preferNavMesh={preferNavMeshAgent}");
-
         SetPatrolEnabled(false);
         SetWalking(true);
         float elapsed = 0f;
@@ -163,9 +157,6 @@ public class CharacterActionRunner : MonoBehaviour
 
         if (TryPrepareNavMeshMove(targetPosition, out Vector3 resolvedTargetPosition))
         {
-            if (verboseLogging)
-                Debug.Log($"[CharacterActionRunner] {name} using NavMeshAgent to {resolvedTargetPosition}");
-
             navMeshAgent.isStopped = false;
             navMeshAgent.updateRotation = false;
             navMeshAgent.updatePosition = false;
@@ -232,9 +223,6 @@ public class CharacterActionRunner : MonoBehaviour
         }
         else if (allowDirectMovementFallback)
         {
-            if (verboseLogging)
-                Debug.Log($"[CharacterActionRunner] {name} using direct MoveTowards fallback");
-
             while (Vector3.Distance(transform.position, targetPosition) > stoppingDistance)
             {
                 Vector3 nextPosition = Vector3.MoveTowards(
@@ -280,17 +268,11 @@ public class CharacterActionRunner : MonoBehaviour
             RotateTowards(direction);
         }
 
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionRunner] {name} move finished. reachedTarget={reachedTarget}, currentPos={transform.position}");
-
         CleanupAfterMove();
     }
 
     private IEnumerator MoveRoutineDirect(Vector3 targetPosition, float maxDuration)
     {
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionRunner] {name} MoveRoutineDirect start. currentPos={transform.position}, targetPos={targetPosition}");
-
         SetPatrolEnabled(false);
         SetWalking(true);
         float elapsed = 0f;
@@ -314,9 +296,6 @@ public class CharacterActionRunner : MonoBehaviour
 
             yield return null;
         }
-
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionRunner] {name} direct move finished. currentPos={transform.position}");
 
         CleanupAfterMove();
     }
@@ -423,8 +402,6 @@ public class CharacterActionRunner : MonoBehaviour
             navMeshAgent.isStopped = true;
             navMeshAgent.nextPosition = transform.position;
 
-            if (verboseLogging)
-                Debug.Log($"[CharacterActionRunner] {name} dosnapowany do NavMesh przy starcie: {hit.position}");
         }
         else
         {

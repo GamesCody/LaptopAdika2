@@ -10,13 +10,13 @@ VAR daniel_should_move = false
     Chyba cos sie wysypalo, bo jeszcze nie ustalilismy planu. Pogadaj z nami jeszcze raz za chwile.
     -> END
 - else:
-    { liczba_swiec < 3:
+    { liczba_swiec < 5:
         # speaker: Daniel
-        Znajdz wszystkie swiece, potrzebujemy ich! Mamy ich obecnie {liczba_swiec}/3.
+        Znajdz wszystkie swiece, potrzebujemy ich! Mamy ich obecnie {liczba_swiec}/5.
         # enableDanielCandles
     - else:
         # speaker: Karol
-        Masz wszystkie trzy? Idealnie... Czas zaczac rytual kompilacji!
+        Masz wszystkie piec? Idealnie... Czas zaczac rytual kompilacji!
         ~ daniel_should_move = true
     }
 }

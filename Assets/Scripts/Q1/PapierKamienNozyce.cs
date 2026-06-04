@@ -1,65 +1,69 @@
+using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using TMPro;
-using System.Collections;
 
 public class PapierKamienNozyce : MonoBehaviour
 {
+    [SerializeField] private bool verboseLogging = false;
+    [SerializeField] private float computerShuffleDuration = 1.2f;
+    [SerializeField] private float computerShuffleInterval = 0.12f;
+    [SerializeField] private float revealDelay = 0.45f;
+    public Animator computerAnimator;
+    public TextMeshProUGUI resultText;
+    public TextMeshProUGUI choicesText;
+    public TextMeshProUGUI instructionsText;
+    public TextMeshProUGUI playerScoreText;
+
     private Animator animator;
-    public Animator computerAnimator; // Przypisz drugi Animator w inspektorze
-    
-    // UI elementy
-    public TextMeshProUGUI resultText; // Tekst wyniku (WYGRAŁEŚ/PRZEGRAŁEŚ/REMIS)
-    public TextMeshProUGUI choicesText; // Tekst wyborów (Gracz: Papier, Komputer: Kamień)
-    public TextMeshProUGUI instructionsText; // Tekst instrukcji (K - Kamień, N - Nożyce, P - Papier)
-    public TextMeshProUGUI playerScoreText; // Tekst punktów gracza
-    
-    // Stany animacji: 0-idle, 1-kamień, 2-nożyce, 3-papier
-    private const int IDLE = 0;
-    private const int KAMIEN = 1;
-    private const int NOZYCE = 2;
-    private const int PAPIER = 3;
-    
-    private int playerChoice = IDLE;
-    private int computerChoice = IDLE;
-    private bool isGameRunning = false;
+
+    private const int Idle = 0;
+    private const int Kamien = 1;
+    private const int Nozyce = 2;
+    private const int Papier = 3;
+    private const int WinScore = 3;
+
+    private int playerChoice = Idle;
+    private int computerChoice = Idle;
     private bool waitingForResult = false;
-    
-    private int playerScore = 2;
+    private int playerScore = 0;
     private int computerScore = 0;
-    
-    private const int WIN_SCORE = 3; // Gra do 3 punktów
+
+    private void Log(string message)
+    {
+        if (verboseLogging)
+            Debug.Log(message);
+    }
 
     void Start()
     {
         animator = GetComponent<Animator>();
-        
-        // Inicjalizacja UI
+
         if (instructionsText != null)
-            instructionsText.text = "K - Kamień | N - Nożyce | P - Papier";
-        
+            instructionsText.text = "K - Kamien | N - Nozyce | P - Papier";
+
         UpdateScoreUI();
         StartNewRound();
     }
 
     void Update()
     {
-        if (!waitingForResult)
-        {
-            // Naciśnięcia klawiszami (Input System package)
-            if (Keyboard.current.kKey.wasPressedThisFrame) // Kamień
-                PlayerChoose(KAMIEN);
-            else if (Keyboard.current.nKey.wasPressedThisFrame) // Nożyce
-                PlayerChoose(NOZYCE);
-            else if (Keyboard.current.pKey.wasPressedThisFrame) // Papier
-                PlayerChoose(PAPIER);
-        }
+        if (waitingForResult)
+            return;
+
+        if (Keyboard.current.kKey.wasPressedThisFrame)
+            PlayerChoose(Kamien);
+        else if (Keyboard.current.nKey.wasPressedThisFrame)
+            PlayerChoose(Nozyce);
+        else if (Keyboard.current.pKey.wasPressedThisFrame)
+            PlayerChoose(Papier);
     }
 
     public void PlayerChoose(int choice)
     {
-        if (waitingForResult) return;
+        if (waitingForResult)
+            return;
 
         playerChoice = choice;
         StartCoroutine(PlayRound());
@@ -69,54 +73,56 @@ public class PapierKamienNozyce : MonoBehaviour
     {
         waitingForResult = true;
 
-        // Animacja gracza
         animator.SetInteger("Stan", playerChoice);
-        
-        // Losowy wybór komputera
+        computerChoice = Idle;
+
+        yield return StartCoroutine(PlayComputerShuffle());
+
         computerChoice = Random.Range(1, 4);
-        
-        // Animacja komputera
         if (computerAnimator != null)
             computerAnimator.SetInteger("Stan", computerChoice);
 
-        // Czekanie na animację (dostosuj czas do długości animacji)
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(revealDelay);
 
-        // Czekanie 3 sekundy przed pokazaniem wyniku (razem z animacją = 4 sekundy)
-        yield return new WaitForSeconds(3f);
-
-        // Sprawdzenie wyniku
         DetermineWinner();
-        
-        // Wyświetl wynik przez dłużej (3 sekundy)
+
         yield return new WaitForSeconds(0.7f);
 
-        // Powrót do idle
-        animator.SetInteger("Stan", IDLE);
+        animator.SetInteger("Stan", Idle);
         if (computerAnimator != null)
-            computerAnimator.SetInteger("Stan", IDLE);
+            computerAnimator.SetInteger("Stan", Idle);
+
         yield return new WaitForSeconds(0.5f);
 
-        // Przygotowanie do następnej rundy
         waitingForResult = false;
-        
-        // Sprawdź czy ktoś wygrał mecz
-        if (playerScore == WIN_SCORE)
+
+        if (playerScore >= WinScore)
         {
-            // Gracz wygrał - ustaw bool w GameStateManager i zmień scenę na "Game"
-            Debug.Log("GRACZ WYGRAŁ MECZ!");
+            Log("GRACZ WYGRAL MECZ!");
+            InkVariableTransfer.WriteGlobalVariableBool("karol_has_matches", true);
+            Log("[PapierKamienNozyce] Ustawiono globalna zmienna karol_has_matches = true");
+
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.SetPlayerWonPapierKamienNozyce(true);
-                Debug.Log("[PapierKamienNozyce] ✅ Zapisano playerWonPapierKamienNozyce = true do GSM");
+                Log("[PapierKamienNozyce] Zapisano playerWonPapierKamienNozyce = true do GSM");
             }
+
             yield return new WaitForSeconds(2f);
-            SceneManager.LoadScene("Game");
+
+            if (SzymekBossFight.Instance != null)
+            {
+                SzymekBossFight.Instance.CompleteMinigameAndReturn();
+            }
+            else
+            {
+                Debug.LogWarning("[PapierKamienNozyce] Nie znaleziono SzymekBossFight.Instance, wracam awaryjnie do sceny Game.");
+                SceneManager.LoadScene("Game");
+            }
         }
-        else if (computerScore == WIN_SCORE)
+        else if (computerScore >= WinScore)
         {
-            // Komputer wygrał - resetuj mecz
-            Debug.Log("KOMPUTER WYGRAŁ MECZ! Reset...");
+            Log("KOMPUTER WYGRAL MECZ! Reset...");
             playerScore = 0;
             computerScore = 0;
             UpdateScoreUI();
@@ -125,84 +131,100 @@ public class PapierKamienNozyce : MonoBehaviour
         }
         else
         {
-            // Kontynuuj grę
             StartNewRound();
         }
     }
 
+    private IEnumerator PlayComputerShuffle()
+    {
+        if (computerAnimator == null)
+        {
+            yield return new WaitForSeconds(computerShuffleDuration);
+            yield break;
+        }
+
+        float elapsed = 0f;
+        int lastShownChoice = Idle;
+
+        while (elapsed < computerShuffleDuration)
+        {
+            int previewChoice = Random.Range(1, 4);
+            if (previewChoice == lastShownChoice)
+                previewChoice = previewChoice % 3 + 1;
+
+            computerAnimator.SetInteger("Stan", previewChoice);
+            lastShownChoice = previewChoice;
+
+            yield return new WaitForSeconds(computerShuffleInterval);
+            elapsed += computerShuffleInterval;
+        }
+
+        computerAnimator.SetInteger("Stan", Idle);
+    }
+
     private void DetermineWinner()
     {
-        string result = "";
-        
-        // Wyświetl wybory
         if (choicesText != null)
             choicesText.text = $"Gracz: {GetChoiceName(playerChoice)} | Komputer: {GetChoiceName(computerChoice)}";
 
+        string result;
         if (playerChoice == computerChoice)
         {
             result = "REMIS!";
-            Debug.Log(result);
         }
         else if (IsPlayerWinning(playerChoice, computerChoice))
         {
-            result = "WYGRAŁEŚ!";
+            result = "WYGRALES!";
             playerScore++;
-            Debug.Log(result);
         }
         else
         {
-            result = "PRZEGRAŁEŚ!";
+            result = "PRZEGRALES!";
             computerScore++;
-            Debug.Log(result);
         }
 
-        // Wyświetl wynik
         if (resultText != null)
             resultText.text = result;
-        
+
         UpdateScoreUI();
-        Debug.Log($"Gracz: {GetChoiceName(playerChoice)}, Komputer: {GetChoiceName(computerChoice)}");
+        Log($"Gracz: {GetChoiceName(playerChoice)}, Komputer: {GetChoiceName(computerChoice)}");
     }
 
-    private bool IsPlayerWinning(int player, int computer)
+    private static bool IsPlayerWinning(int player, int computer)
     {
-        // Kamień (1) pokonuje Nożyce (2)
-        if (player == KAMIEN && computer == NOZYCE) return true;
-        // Nożyce (2) pokonują Papier (3)
-        if (player == NOZYCE && computer == PAPIER) return true;
-        // Papier (3) pokonuje Kamień (1)
-        if (player == PAPIER && computer == KAMIEN) return true;
-
+        if (player == Kamien && computer == Nozyce) return true;
+        if (player == Nozyce && computer == Papier) return true;
+        if (player == Papier && computer == Kamien) return true;
         return false;
     }
 
-    private string GetChoiceName(int choice)
+    private static string GetChoiceName(int choice)
     {
         return choice switch
         {
-            KAMIEN => "Kamień",
-            NOZYCE => "Nożyce",
-            PAPIER => "Papier",
+            Kamien => "Kamien",
+            Nozyce => "Nozyce",
+            Papier => "Papier",
             _ => "Idle"
         };
     }
 
     private void StartNewRound()
     {
-        isGameRunning = true;
-        playerChoice = IDLE;
-        computerChoice = IDLE;
-        animator.SetInteger("Stan", IDLE);
+        playerChoice = Idle;
+        computerChoice = Idle;
+        animator.SetInteger("Stan", Idle);
+
         if (computerAnimator != null)
-            computerAnimator.SetInteger("Stan", IDLE);
-        
-        // Wyczyść UI
+            computerAnimator.SetInteger("Stan", Idle);
+
         if (resultText != null)
-            resultText.text = "";
+            resultText.text = string.Empty;
+
         if (choicesText != null)
-            choicesText.text = "";
+            choicesText.text = string.Empty;
     }
-    
+
     private void UpdateScoreUI()
     {
         if (playerScoreText != null)

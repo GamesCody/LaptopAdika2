@@ -8,7 +8,7 @@ public class GameSceneResetter : MonoBehaviour
     private void Awake()
     {
         InkDialogController.IsAnyDialogActive = false;
-        Debug.Log("[GameSceneResetter] Zresetowano tylko stan runtime dialogu dla nowej sceny.");
+        
 
         GameObject player = GameObject.FindWithTag("Player");
         if (player != null)
@@ -31,3 +31,4 @@ public class GameSceneResetter : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
     }
 }
+

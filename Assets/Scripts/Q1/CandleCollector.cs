@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -79,7 +79,7 @@ public class CandleCollector : MonoBehaviour
         Debug.Log($"[CandleCollector] Zebrano: {candleName}");
 
         int currentCandleCount = PlayerPrefs.GetInt(CandleCountKey, 0) + 1;
-        Debug.Log($"[CandleCollector] Liczba swiec: {currentCandleCount}/3");
+        Debug.Log($"[CandleCollector] Liczba swiec: {currentCandleCount}/5");
 
         PlayerPrefs.SetInt(CandleCountKey, currentCandleCount);
         PlayerPrefs.Save();
@@ -102,3 +102,4 @@ public class CandleCollector : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, interactionRange);
     }
 }
+
