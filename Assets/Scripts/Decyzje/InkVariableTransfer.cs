@@ -9,6 +9,8 @@ using System.Collections.Generic;
 /// </summary>
 public class InkVariableTransfer : MonoBehaviour
 {
+    private const bool VerboseLogging = false;
+
     [System.Serializable]
     private class InkVariableEntry
     {
@@ -49,6 +51,18 @@ public class InkVariableTransfer : MonoBehaviour
     // 🔥 Flaga aby załadować BattleScene tylko raz
     private static bool _battleSceneLoadedThisSession = false;
 
+    private static void Log(string message)
+    {
+        if (VerboseLogging)
+            Debug.Log(message);
+    }
+
+    private static void LogWarning(string message)
+    {
+        if (VerboseLogging)
+            Debug.LogWarning(message);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticStateForPlayMode()
     {
@@ -85,7 +99,7 @@ public class InkVariableTransfer : MonoBehaviour
             
             _variablesResetThisSession = true;
             _skipAutoTriggerFrameCount = SKIP_FRAMES; // 🔥 Pomiń następne 3 framy
-            Debug.Log($"[InkVariableTransfer] 🔥 Reset na starcie gry: wyczyszczono zmienne Profesora i Maćka");
+            Log($"[InkVariableTransfer] 🔥 Reset na starcie gry: wyczyszczono zmienne Profesora i Maćka");
         }
     }
 
@@ -100,11 +114,11 @@ public class InkVariableTransfer : MonoBehaviour
             {
                 PlayerPrefs.DeleteKey(profesorKey);
                 PlayerPrefs.Save();
-                Debug.LogWarning($"[InkVariableTransfer] ⚠️ Inny skrypt ustawił zmienne! Usuwam ponownie...");
+                LogWarning($"[InkVariableTransfer] ⚠️ Inny skrypt ustawił zmienne! Usuwam ponownie...");
             }
             
             _skipAutoTriggerFrameCount--;
-            Debug.Log($"[InkVariableTransfer] ⏭️ Pomijam automatyczne triggery ({_skipAutoTriggerFrameCount} framów pozostało)");
+            Log($"[InkVariableTransfer] ⏭️ Pomijam automatyczne triggery ({_skipAutoTriggerFrameCount} framów pozostało)");
             return;
         }
 
@@ -117,14 +131,14 @@ public class InkVariableTransfer : MonoBehaviour
         // SPRAWDŹ WARUNEK PRZED przypisaniem lastWalkaBoss1!
         if (newWalkaBoss1 && !lastWalkaBoss1 && !_battleSceneLoadedThisSession)
         {
-            Debug.Log("[InkVariableTransfer] 🔥 Boss fight aktywowany! Ładuję scenę: BattleScene");
+            Log("[InkVariableTransfer] 🔥 Boss fight aktywowany! Ładuję scenę: BattleScene");
             _battleSceneLoadedThisSession = true; // 🔥 Oznacz że już ładujemy scenę
             
             // 🔥 FIX #2: Wymuszenie pełnego zamknięcia dialogu PRZED zmianą sceny
             InkDialogController dialogController = FindObjectOfType<InkDialogController>();
             if (dialogController != null)
             {
-                Debug.Log("[InkVariableTransfer] 🔥 Wymuszam pełne zamknięcie dialogu za pomocą ForceEndDialog()...");
+                Log("[InkVariableTransfer] 🔥 Wymuszam pełne zamknięcie dialogu za pomocą ForceEndDialog()...");
                 dialogController.ForceEndDialog(); // ✅ Ta metoda resetuje flagi i odblokuje gracza
             }
             
@@ -156,7 +170,7 @@ public class InkVariableTransfer : MonoBehaviour
         if (Q1 && !Q2)
         {
             Q2 = true;
-            Debug.Log("[InkVariableTransfer] 🔥 Auto-trigger: koniecQuestMacka=true → poprawkaZGrafow=true");
+            Log("[InkVariableTransfer] 🔥 Auto-trigger: koniecQuestMacka=true → poprawkaZGrafow=true");
         }
     }
 
@@ -260,11 +274,11 @@ public class InkVariableTransfer : MonoBehaviour
     {
         string key = $"InkVariables_{npcId}_v1";
         
-        Debug.Log($"[InkVariableTransfer] 🔍 Szukam zmiennej '{varName}' w kluczu: {key}");
+        Log($"[InkVariableTransfer] 🔍 Szukam zmiennej '{varName}' w kluczu: {key}");
         
         if (!PlayerPrefs.HasKey(key))
         {
-            Debug.LogWarning($"[InkVariableTransfer] ❌ Brak zmiennych dla NPC ID: {npcId}. Klucz nie istnieje: {key}");
+            LogWarning($"[InkVariableTransfer] ❌ Brak zmiennych dla NPC ID: {npcId}. Klucz nie istnieje: {key}");
             return null;
         }
 
@@ -276,16 +290,16 @@ public class InkVariableTransfer : MonoBehaviour
             var collection = JsonUtility.FromJson<InkVariableCollection>(json);
             if (collection != null && collection.variables != null)
             {
-                Debug.Log($"[InkVariableTransfer] Znaleziono {collection.variables.Count} zmiennych dla {npcId}");
+                Log($"[InkVariableTransfer] Znaleziono {collection.variables.Count} zmiennych dla {npcId}");
                 foreach (var entry in collection.variables)
                 {
                     if (entry.name == varName)
                     {
-                        Debug.Log($"[InkVariableTransfer] ✅ Odczytano {varName}={entry.value} z NPC {npcId}");
+                        Log($"[InkVariableTransfer] ✅ Odczytano {varName}={entry.value} z NPC {npcId}");
                         return entry.value;
                     }
                 }
-                Debug.LogWarning($"[InkVariableTransfer] ⚠️ Zmienna '{varName}' nie znaleziona. Dostępne zmienne: {string.Join(", ", collection.variables.ConvertAll(v => v.name))}");
+                LogWarning($"[InkVariableTransfer] ⚠️ Zmienna '{varName}' nie znaleziona. Dostępne zmienne: {string.Join(", ", collection.variables.ConvertAll(v => v.name))}");
             }
         }
         catch (System.Exception ex)
@@ -293,7 +307,7 @@ public class InkVariableTransfer : MonoBehaviour
             Debug.LogError($"[InkVariableTransfer] Błąd odczytywania zmiennych: {ex.Message}");
         }
 
-        Debug.LogWarning($"[InkVariableTransfer] Zmienna '{varName}' nie znaleziona dla NPC ID: {npcId}");
+        LogWarning($"[InkVariableTransfer] Zmienna '{varName}' nie znaleziona dla NPC ID: {npcId}");
         return null;
     }
 
@@ -363,7 +377,7 @@ public class InkVariableTransfer : MonoBehaviour
         PlayerPrefs.SetString(key, json);
         PlayerPrefs.Save();
 
-        Debug.Log($"[InkVariableTransfer] ✅ Zapisano {varName}={value} ({type}) dla NPC {npcId}");
+        Log($"[InkVariableTransfer] ✅ Zapisano {varName}={value} ({type}) dla NPC {npcId}");
     }
 
     // ========================================
@@ -379,7 +393,7 @@ public class InkVariableTransfer : MonoBehaviour
     {
         bool value = ReadVariableBool(sourceNpcId, sourceVarName);
         WriteVariableBool(targetNpcId, targetVarName, value);
-        Debug.Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
+        Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
     }
 
     /// <summary>
@@ -390,7 +404,7 @@ public class InkVariableTransfer : MonoBehaviour
     {
         int value = ReadVariableInt(sourceNpcId, sourceVarName);
         WriteVariableInt(targetNpcId, targetVarName, value);
-        Debug.Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
+        Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
     }
 
     /// <summary>
@@ -401,7 +415,7 @@ public class InkVariableTransfer : MonoBehaviour
     {
         float value = ReadVariableFloat(sourceNpcId, sourceVarName);
         WriteVariableFloat(targetNpcId, targetVarName, value);
-        Debug.Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
+        Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
     }
 
     /// <summary>
@@ -414,7 +428,7 @@ public class InkVariableTransfer : MonoBehaviour
         if (value != null)
         {
             WriteVariableString(targetNpcId, targetVarName, value, type);
-            Debug.Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
+            Log($"[InkVariableTransfer] 🔄 Transfer: {sourceNpcId}.{sourceVarName} ({value}) → {targetNpcId}.{targetVarName}");
         }
     }
 
@@ -473,7 +487,7 @@ public class InkVariableTransfer : MonoBehaviour
         PlayerPrefs.SetString(key, json);
         PlayerPrefs.Save();
 
-        Debug.Log($"[InkVariableTransfer] ✅ Zapisano globalnie: {varName}={value} ({type})");
+        Log($"[InkVariableTransfer] ✅ Zapisano globalnie: {varName}={value} ({type})");
     }
 
     /// <summary>
@@ -496,7 +510,7 @@ public class InkVariableTransfer : MonoBehaviour
                 {
                     if (entry.name == varName)
                     {
-                        Debug.Log($"[InkVariableTransfer] ✅ Odczytano globalnie {varName}={entry.value}");
+                        Log($"[InkVariableTransfer] ✅ Odczytano globalnie {varName}={entry.value}");
                         return entry.value;
                     }
                 }
@@ -520,12 +534,12 @@ public class InkVariableTransfer : MonoBehaviour
         
         if (!PlayerPrefs.HasKey(key))
         {
-            Debug.Log($"[InkVariableTransfer] Brak zmiennych dla NPC {npcId}");
+            Log($"[InkVariableTransfer] Brak zmiennych dla NPC {npcId}");
             return;
         }
 
         string json = PlayerPrefs.GetString(key);
-        Debug.Log($"[InkVariableTransfer] === Zmienne dla NPC {npcId} ===\n{json}");
+        Log($"[InkVariableTransfer] === Zmienne dla NPC {npcId} ===\n{json}");
 
         try
         {
@@ -534,7 +548,7 @@ public class InkVariableTransfer : MonoBehaviour
             {
                 foreach (var entry in collection.variables)
                 {
-                    Debug.Log($"  - {entry.name} ({entry.type}): {entry.value}");
+                    Log($"  - {entry.name} ({entry.type}): {entry.value}");
                 }
             }
         }
@@ -550,12 +564,12 @@ public class InkVariableTransfer : MonoBehaviour
         
         if (!PlayerPrefs.HasKey(key))
         {
-            Debug.Log($"[InkVariableTransfer] Brak zmiennych globalnych");
+            Log($"[InkVariableTransfer] Brak zmiennych globalnych");
             return;
         }
 
         string json = PlayerPrefs.GetString(key);
-        Debug.Log($"[InkVariableTransfer] === Zmienne globalne ===\n{json}");
+        Log($"[InkVariableTransfer] === Zmienne globalne ===\n{json}");
 
         try
         {
@@ -564,7 +578,7 @@ public class InkVariableTransfer : MonoBehaviour
             {
                 foreach (var entry in collection.variables)
                 {
-                    Debug.Log($"  - {entry.name} ({entry.type}): {entry.value}");
+                    Log($"  - {entry.name} ({entry.type}): {entry.value}");
                 }
             }
         }
@@ -578,9 +592,10 @@ public class InkVariableTransfer : MonoBehaviour
     /// </summary>
     private IEnumerator LoadBattleSceneWithDelay()
     {
-        Debug.Log("[InkVariableTransfer] ⏳ Czekam 0.5 sekundy przed załadowaniem BattleScene...");
+        Log("[InkVariableTransfer] ⏳ Czekam 0.5 sekundy przed załadowaniem BattleScene...");
         yield return new WaitForSeconds(0.5f);
-        Debug.Log("[InkVariableTransfer] 🎮 Ładuję BattleScene!");
+        Log("[InkVariableTransfer] 🎮 Ładuję BattleScene!");
         SceneManager.LoadScene("BattleScene");
     }
 }
+

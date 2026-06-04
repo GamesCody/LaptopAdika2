@@ -27,7 +27,7 @@ Jak to o czym? O projekcie z gier komputerowych na jutro! Jestes gotowy?
 Nie panikuj. Mamy plan. Genialny plan. Ty pomozesz nam zebrac skladniki, a my zajmiemy sie... logistyka metafizyczna.
 
 # speaker: Karol
-Ogarnij nam swiece porozrzucane po mapie. Konkretnie 3, wtedy wroc.
+Ogarnij nam swiece porozrzucane po mapie. Konkretnie 5, wtedy wroc.
 # enableDanielCandles
 
 ~ czy_zna_plan = true

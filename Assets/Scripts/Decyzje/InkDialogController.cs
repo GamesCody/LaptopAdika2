@@ -9,6 +9,8 @@ using System;
 
 public class InkDialogController : MonoBehaviour
 {
+    [SerializeField] private bool verboseLogging = false;
+
     private PlayerInteraction playerInteractionRef = null;
 
     // ===== EVENT SYSTEM =====
@@ -132,6 +134,18 @@ public class InkDialogController : MonoBehaviour
         _resetNPCsThisSession.Clear();
     }
 
+    private void Log(string message)
+    {
+        if (verboseLogging)
+            Debug.Log(message);
+    }
+
+    private void LogWarning(string message)
+    {
+        if (verboseLogging)
+            Debug.LogWarning(message);
+    }
+
     void Awake()
     {
         // 🔥 ZAWSZE odblokuj graczowi kontrolę gdy scena się załaduje
@@ -149,7 +163,7 @@ public class InkDialogController : MonoBehaviour
         // Czyścimy wszystko tylko raz na cały proces uruchomienia gry
         if (clearOnGameStart && !_globalGameStarted)
         {
-            Debug.Log("[InkDialogController] Wykryto start gry. Czyszczenie wszystkich zapisanych stanów Ink...");
+            Log("[InkDialogController] Wykryto start gry. Czyszczenie wszystkich zapisanych stanów Ink...");
             
             // 1. Czyścimy zmienne globalne
             PlayerPrefs.DeleteKey(GLOBAL_KEY);
@@ -310,7 +324,7 @@ public class InkDialogController : MonoBehaviour
                 if (story.variablesState.GlobalVariableExistsWithName(kv.Key))
                     story.variablesState[kv.Key] = kv.Value;
                 else
-                    Debug.LogWarning($"[InkDialogController] initialVariables contains '{kv.Key}' which is not declared in the Ink story for dialog '{dialogId}', skipping.");
+                    LogWarning($"[InkDialogController] initialVariables contains '{kv.Key}' which is not declared in the Ink story for dialog '{dialogId}', skipping.");
             }
         }
 
@@ -327,7 +341,7 @@ public class InkDialogController : MonoBehaviour
                     story.variablesState[v.name] = ParseStringToObject(v.value);
                 }
                 else {
-                    Debug.LogWarning($"[InkDialogController] Default variable '{v.name}' not declared in the Ink story for dialog '{dialogId}', skipping.");
+                    LogWarning($"[InkDialogController] Default variable '{v.name}' not declared in the Ink story for dialog '{dialogId}', skipping.");
                 }
             }
         }
@@ -343,7 +357,7 @@ public class InkDialogController : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning($"[InkDialogController] Pending variable '{kv.Key}' not declared in the Ink story for dialog '{dialogId}', keeping pending.");
+                LogWarning($"[InkDialogController] Pending variable '{kv.Key}' not declared in the Ink story for dialog '{dialogId}', keeping pending.");
             }
         }
         foreach (var k in keysToRemove2)
@@ -482,16 +496,16 @@ public class InkDialogController : MonoBehaviour
                 if (story.variablesState.GlobalVariableExistsWithName(entry.name))
                 {
                     story.variablesState[entry.name] = parsed;
-                    Debug.Log($"[InkDialogController] Applied variable '{entry.name}' = {parsed}");
+                    Log($"[InkDialogController] Applied variable '{entry.name}' = {parsed}");
                 }
                 else
                 {
-                    Debug.LogWarning($"[InkDialogController] Saved variable '{entry.name}' not declared in the Ink story for dialog '{dialogId}', skipping.");
+                    LogWarning($"[InkDialogController] Saved variable '{entry.name}' not declared in the Ink story for dialog '{dialogId}', skipping.");
                 }
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning($"[InkDialogController] Failed applying saved variable '{entry.name}': {ex.Message}");
+                LogWarning($"[InkDialogController] Failed applying saved variable '{entry.name}': {ex.Message}");
             }
         }
     }
@@ -512,18 +526,18 @@ public class InkDialogController : MonoBehaviour
         if (story == null) return;
         try
         {
-            Debug.Log($"[InkDialogController] 🔥 SaveStoryVariablesToPrefs() - Zapisuję zmienne do klucza: {PLAYER_PREFS_KEY}");
+            Log($"[InkDialogController] 🔥 SaveStoryVariablesToPrefs() - Zapisuję zmienne do klucza: {PLAYER_PREFS_KEY}");
             
             // story.variablesState enumerates variable names (strings), so iterate names
             foreach (string varName in story.variablesState)
             {
                 object val = null;
                 try { val = story.variablesState[varName]; } catch { val = null; }
-                Debug.Log($"[InkDialogController] Saving: {varName} = {val}");
+                Log($"[InkDialogController] Saving: {varName} = {val}");
                 inkVariables.Set(varName, val);
             }
             inkVariables.Save();
-            Debug.Log($"[InkDialogController] ✅ Wszystkie zmienne zapisane do PlayerPrefs");
+            Log($"[InkDialogController] ✅ Wszystkie zmienne zapisane do PlayerPrefs");
         }
         catch { }
     }
@@ -595,11 +609,11 @@ public class InkDialogController : MonoBehaviour
             audioSource.Stop(); // Zatrzymaj poprzedni dźwięk
             audioSource.clip = entry.clip;
             audioSource.Play();
-            Debug.Log($"[InkDialogController] Playing audio: {audioId}");
+            Log($"[InkDialogController] Playing audio: {audioId}");
         }
         else
         {
-            Debug.LogWarning($"[InkDialogController] Audio ID '{audioId}' not found in list!");
+            LogWarning($"[InkDialogController] Audio ID '{audioId}' not found in list!");
         }
     }
     // =========================================================
@@ -613,20 +627,20 @@ public class InkDialogController : MonoBehaviour
         else
             speakerNameText.text = speakerId; // fallback
 
-        Debug.Log($"[InkDialogController] Speaker changed to: {speakerId}");
+        Log($"[InkDialogController] Speaker changed to: {speakerId}");
     }
 
     // 🔥 Callback dla zakończenia questa Maćka
     void OnMaciekQuestComplete()
     {
-        Debug.Log("[InkDialogController] ⚠️ OnMaciekQuestComplete() CALLED!");
+        Log("[InkDialogController] ⚠️ OnMaciekQuestComplete() CALLED!");
         
         // Ustaw zmienną w story (dla bieżącego dialogu)
         SetInkVariable(QuestVariables.MACIEK_QUEST_COMPLETE, true);
-        Debug.Log($"[InkDialogController] Set local story variable: {QuestVariables.MACIEK_QUEST_COMPLETE} = true");
+        Log($"[InkDialogController] Set local story variable: {QuestVariables.MACIEK_QUEST_COMPLETE} = true");
 
         // Natychmiastowy transfer do profesora: koniecQuestMacka → poprawkaZGrafow
-        Debug.Log($"[InkDialogController] Starting transfer: {QuestVariables.MACIEK_NPC_ID}.{QuestVariables.MACIEK_QUEST_COMPLETE} → {QuestVariables.PROFESOR_NPC_ID}.{QuestVariables.PROFESOR_EXAM_UNLOCKED}");
+        Log($"[InkDialogController] Starting transfer: {QuestVariables.MACIEK_NPC_ID}.{QuestVariables.MACIEK_QUEST_COMPLETE} → {QuestVariables.PROFESOR_NPC_ID}.{QuestVariables.PROFESOR_EXAM_UNLOCKED}");
         
         InkVariableTransfer.TransferVariableBool(
             QuestVariables.MACIEK_NPC_ID, 
@@ -636,19 +650,19 @@ public class InkDialogController : MonoBehaviour
 
         // 🔥 Ustaw bezpośrednio publiczne pole
         InkVariableTransfer.Q2 = true;
-        Debug.Log("[InkDialogController] ✅ Ustawiono InkVariableTransfer.Q2 (poprawkaZGrafow) = true");
+        Log("[InkDialogController] ✅ Ustawiono InkVariableTransfer.Q2 (poprawkaZGrafow) = true");
 
-        Debug.Log("[InkDialogController] 🎉 Quest Maćka zakończony, profesor powiadomiony (poprawkaZGrafow=true)");
+        Log("[InkDialogController] 🎉 Quest Maćka zakończony, profesor powiadomiony (poprawkaZGrafow=true)");
     }
 
     // 🔥 NOWY CALLBACK: Boss fight aktywowany
     void OnBossFightTriggered()
     {
-        Debug.Log("[InkDialogController] 🔥 OnBossFightTriggered() CALLED!");
+        Log("[InkDialogController] 🔥 OnBossFightTriggered() CALLED!");
         
         // Ustaw zmienną w story (dla bieżącego dialogu)
         SetInkVariable(QuestVariables.PROFESOR_BOSS_FIGHT_TRIGGERED, true);
-        Debug.Log($"[InkDialogController] Set local story variable: {QuestVariables.PROFESOR_BOSS_FIGHT_TRIGGERED} = true");
+        Log($"[InkDialogController] Set local story variable: {QuestVariables.PROFESOR_BOSS_FIGHT_TRIGGERED} = true");
 
         // Zapisz do PlayerPrefs dla Profesora
         InkVariableTransfer.WriteVariableBool(
@@ -658,13 +672,13 @@ public class InkDialogController : MonoBehaviour
 
         // 🔥 Ustaw bezpośrednio Q3 property
         InkVariableTransfer.Q3 = true;
-        Debug.Log("[InkDialogController] ✅ Ustawiono InkVariableTransfer.Q3 (walkaBoss1) = true");
+        Log("[InkDialogController] ✅ Ustawiono InkVariableTransfer.Q3 (walkaBoss1) = true");
 
         // Załaduj scenę boss fight'u
-        Debug.Log("[InkDialogController] 🎮 Ładuję scenę BattleScene za 1 sekundę...");
+        Log("[InkDialogController] 🎮 Ładuję scenę BattleScene za 1 sekundę...");
         StartCoroutine(LoadBattleSceneCoroutine());
 
-        Debug.Log("[InkDialogController] 🎉 Boss fight aktywowany!");
+        Log("[InkDialogController] 🎉 Boss fight aktywowany!");
     }
 
     void OnEnableDanielCandles()
@@ -672,11 +686,11 @@ public class InkDialogController : MonoBehaviour
         CandleTakerUltimateSystem candleSystem = FindCandleTakerUltimateSystem();
         if (candleSystem == null)
         {
-            Debug.LogWarning("[InkDialogController] Nie znaleziono CandleTakerUltimateSystem w scenie. Dodaj ten skrypt do obiektu w scene i podepnij 3 swiece w Inspectorze.");
+            LogWarning("[InkDialogController] Nie znaleziono CandleTakerUltimateSystem w scenie. Dodaj ten skrypt do obiektu w scene i podepnij 5 swiec w Inspectorze.");
             return;
         }
 
-        Debug.Log($"[InkDialogController] Uruchamiam CandleTakerUltimateSystem na obiekcie '{candleSystem.gameObject.name}'.");
+        Log($"[InkDialogController] Uruchamiam CandleTakerUltimateSystem na obiekcie '{candleSystem.gameObject.name}'.");
         candleSystem.ActivateCandles();
     }
 
@@ -771,7 +785,7 @@ public class InkDialogController : MonoBehaviour
     //#NOTE - this function might be broken and/or useless 
     public void ForceEndDialog()
     {
-        Debug.Log("[InkDialogController] 🔥 ForceEndDialog() called - wymuszam zamknięcie dialogu");
+        Log("[InkDialogController] 🔥 ForceEndDialog() called - wymuszam zamknięcie dialogu");
         
         // Jeśli dialog jest aktywny - zamknij go poprawnie
         if (IsDialogActive)
@@ -779,13 +793,13 @@ public class InkDialogController : MonoBehaviour
             // StopTypingCoroutine();
             // CancelAutoAdvance();
             EndDialog();
-            Debug.Log("[InkDialogController] ✅ Dialog zamknięty poprawnie");
+            Log("[InkDialogController] ✅ Dialog zamknięty poprawnie");
         }
         else
         {
             // Nawet jeśli panel nie jest widoczny - wymuś resetowanie flagi
             IsAnyDialogActive = false;
-            Debug.Log("[InkDialogController] ✅ Flaga IsAnyDialogActive = false");
+            Log("[InkDialogController] ✅ Flaga IsAnyDialogActive = false");
         }
     }
 
@@ -835,7 +849,7 @@ public class InkDialogController : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning($"[InkDialogController] Tried to set '{varName}' but it is not declared in the Ink story for dialog '{dialogId}', skipping assignment.");
+                LogWarning($"[InkDialogController] Tried to set '{varName}' but it is not declared in the Ink story for dialog '{dialogId}', skipping assignment.");
                 // Keep it as pending so if another story with that variable is started later it can be applied
                 pendingVariables[varName] = value;
             }
@@ -859,7 +873,7 @@ public class InkDialogController : MonoBehaviour
             RefreshVariableKeys();
             // Zapisz zmienne z PAMIĘCI (savedVariables) nie ze story (bo story może być null)
             inkVariables.Save();
-            Debug.Log($"[InkDialogController] Zapisano zmienne dla starego ID: {dialogId}");
+            Log($"[InkDialogController] Zapisano zmienne dla starego ID: {dialogId}");
         }
         
         dialogId = newId;
@@ -868,7 +882,7 @@ public class InkDialogController : MonoBehaviour
         // Załaduj zmienne dla nowego ID
         inkVariables.Load();
         
-        Debug.Log($"[InkDialogController] Zmieniono ID na: {newId}, załadowano zmienne z PlayerPrefs");
+        Log($"[InkDialogController] Zmieniono ID na: {newId}, załadowano zmienne z PlayerPrefs");
     }
 
     public T GetInkVariable<T>(string varName)
@@ -886,8 +900,9 @@ public class InkDialogController : MonoBehaviour
             return (T)parsed;
         }
     
-        Debug.LogWarning($"[InkDialogController] Requested variable '{varName}' does not exist.");
+        LogWarning($"[InkDialogController] Requested variable '{varName}' does not exist.");
         return default;
     }
 
 }
+

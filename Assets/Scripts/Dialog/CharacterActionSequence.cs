@@ -33,7 +33,7 @@ public class CharacterActionSequence : MonoBehaviour
     [SerializeField] private GameObject defaultActor;
     [SerializeField] private bool playOnStart = false;
     [SerializeField] private bool runOnlyOnce = false;
-    [SerializeField] private bool verboseLogging = true;
+    [SerializeField] private bool verboseLogging = false;
     [SerializeField] private List<ActionStep> steps = new List<ActionStep>();
 
     private Coroutine sequenceCoroutine;
@@ -49,9 +49,6 @@ public class CharacterActionSequence : MonoBehaviour
     {
         if (runOnlyOnce && hasRun)
             return;
-
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionSequence] Start sekwencji '{name}' dla '{defaultActor?.name}'.");
 
         if (sequenceCoroutine != null)
             StopCoroutine(sequenceCoroutine);
@@ -79,9 +76,6 @@ public class CharacterActionSequence : MonoBehaviour
 
             GameObject actor = step.actorOverride != null ? step.actorOverride : defaultActor;
             Transform resolvedTargetTransform = ResolveTargetTransform(step);
-
-            if (verboseLogging)
-                Debug.Log($"[CharacterActionSequence] Step {step.actionType} actor='{actor?.name}' targetTransform='{resolvedTargetTransform?.name}' targetObject='{step.targetObject?.name}' duration={step.duration}");
 
             switch (step.actionType)
             {

@@ -102,7 +102,6 @@ public class DanielRitualManager : MonoBehaviour
         {
             SetRitualStage(RitualStagePlaceCandles);
             InkVariableTransfer.WriteVariableBool(DanielNpcId, DanielMoveVariableName, false);
-            Debug.Log("[DanielRitualManager] Daniel dotarl do miejsca rytualu. Odblokowano nowy etap questa.");
         }
 
         RefreshSpotState();
@@ -133,7 +132,6 @@ public class DanielRitualManager : MonoBehaviour
         if (AreAllSpotsPlaced())
         {
             SetRitualStage(RitualStageReadyToLight);
-            Debug.Log("[DanielRitualManager] Wszystkie swiece zostaly rozlozone. Daniel ma nowa kwestie o zapaleniu swiec.");
         }
     }
 

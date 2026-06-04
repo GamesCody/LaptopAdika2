@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -10,7 +11,14 @@ public class Talk : MonoBehaviour, IInteractable
     private const string DanielMoveVariableName = "daniel_should_move";
     private const string DanielCandleCountVariableName = "liczba_swiec";
     private const string DanielRitualStageVariableName = "daniel_ritual_stage";
-    private const int RequiredDanielCandleCount = 3;
+    private const int RequiredDanielCandleCount = 5;
+    private const int KarolNpcId = 7;
+    private const string KarolHasMatchesVariableName = "karol_has_matches";
+    private const string KarolShowtimePlayedVariableName = "karol_showtime_played";
+    private const string KarolMoveTargetName = "KarolSpaun";
+    private const string PentagramReadyVariableName = "pentagram_ready";
+    private const string PentagramTalkUnlockedVariableName = "pentagram_talk_unlocked";
+    private const string PentagramUnlockLine = "pip3 install shell-gpt --break-system-packages";
 
     [Serializable]
     public enum VariableScope
@@ -274,6 +282,15 @@ public class Talk : MonoBehaviour, IInteractable
     [FormerlySerializedAs("idNPC")]
     public int idNpc;
 
+    [Header("UI")]
+    [Tooltip("Opcjonalna nazwa NPC wyswietlana w promptcie interakcji.")]
+    public string nazwaNpcDoPrompta = "";
+    [Tooltip("Tekst akcji wyswietlany przed nazwa NPC.")]
+    public string tekstAkcjiPrompta = "Pogadaj z";
+    [Tooltip("Rozmiar procentowy tekstu akcji wzgledem domyslnej czcionki TMP, np. 80%.")]
+    [Range(40, 100)]
+    public int rozmiarTekstuAkcjiPrompta = 80;
+
     [Header("Dialogi Podstawowe")]
     [FormerlySerializedAs("firstTimeDialog")]
     [FormerlySerializedAs("introDialog")]
@@ -296,6 +313,12 @@ public class Talk : MonoBehaviour, IInteractable
     [Tooltip("Flaga Ink zapisywana po pierwszej rozmowie.")]
     public string flagaOdbytegoPowitania = "intro_seen";
 
+    [Header("Dodatkowe Dialogi")]
+    [Tooltip("Opcjonalny dialog odpalany automatycznie po ruchu Karola.")]
+    public TextAsset karolDialogPoRuchu;
+    [Tooltip("Jak blisko gracz musi podejsc do Karola po jego ruchu, aby odpalic finalowa kwestie.")]
+    public float karolDialogDistance = 2.5f;
+
     [Header("Reguly Specjalne")]
     [FormerlySerializedAs("specialDialogs")]
     [FormerlySerializedAs("specialRules")]
@@ -303,13 +326,29 @@ public class Talk : MonoBehaviour, IInteractable
     public List<ConditionalDialog> regulySpecjalne = new List<ConditionalDialog>();
 
     private Coroutine danielMoveCoroutine;
+    private Coroutine pentagramUnlockCoroutine;
+    private bool heardPentagramUnlockLineThisDialog;
+
+    private void OnEnable()
+    {
+        InkDialogController.dialogLineChanged += HandleDialogLineChanged;
+    }
+
+    private void OnDisable()
+    {
+        InkDialogController.dialogLineChanged -= HandleDialogLineChanged;
+    }
 
     public string GetDescription()
     {
         if (kontrolerDialogu != null && kontrolerDialogu.IsDialogActive)
             return "";
 
-        return "Talk";
+        string npcName = GetPromptNpcName();
+        if (string.IsNullOrWhiteSpace(npcName))
+            return "Porozmawiaj";
+
+        return $"<size={rozmiarTekstuAkcjiPrompta}%>{tekstAkcjiPrompta}</size> {npcName}";
     }
 
     public bool CanInteract()
@@ -322,6 +361,8 @@ public class Talk : MonoBehaviour, IInteractable
 
     public void Interact()
     {
+        heardPentagramUnlockLineThisDialog = false;
+
         GameObject player = GameObject.FindWithTag("Player");
         if (player != null)
         {
@@ -339,10 +380,8 @@ public class Talk : MonoBehaviour, IInteractable
             if (patrol != null)
                 patrol.SaveState();
 
-            Debug.Log("[NPCInteraction] Zapisano pozycje i rotacje gracza oraz NPC.");
-        }
+            }
 
-        Debug.Log("[Talk] Interakcja - uruchamiam dialog INK.");
 
         if (kontrolerDialogu == null)
         {
@@ -368,6 +407,8 @@ public class Talk : MonoBehaviour, IInteractable
         kontrolerDialogu.StartDialog(selectedDialog);
 
         ScheduleDanielMoveAfterDialogIfNeeded(npcId, selectedDialog);
+        ScheduleKarolMoveAfterDialogIfNeeded(npcId, selectedDialog);
+        SchedulePentagramUnlockAfterDialogIfNeeded();
     }
 
     private void ScheduleDanielMoveAfterDialogIfNeeded(string npcId, TextAsset selectedDialog)
@@ -408,7 +449,174 @@ public class Talk : MonoBehaviour, IInteractable
         InkVariableTransfer.WriteVariableBool(npcId, DanielMoveVariableName, true);
         danielMoveCoroutine = null;
 
-        Debug.Log($"[Talk] Ustawiono {DanielMoveVariableName}=true dla {npcId} po rozmowie i zebraniu {liczbaSwiec} swiec.");
+    }
+
+    private void ScheduleKarolMoveAfterDialogIfNeeded(string npcId, TextAsset selectedDialog)
+    {
+        if (kontrolerDialogu == null)
+            return;
+
+        if (idNpc != KarolNpcId)
+            return;
+
+        if (selectedDialog == null)
+            return;
+
+        if (!InkVariableTransfer.ReadGlobalVariableBool(KarolHasMatchesVariableName))
+            return;
+
+        if (InkVariableTransfer.ReadVariableBool(npcId, KarolShowtimePlayedVariableName))
+            return;
+
+        StartCoroutine(TriggerKarolMoveAfterDialogEnds(npcId));
+    }
+
+    private IEnumerator TriggerKarolMoveAfterDialogEnds(string npcId)
+    {
+        while (kontrolerDialogu != null && kontrolerDialogu.IsDialogActive)
+            yield return null;
+
+        CharacterActionRunner actionRunner = GetComponent<CharacterActionRunner>();
+        Transform moveTarget = FindSceneTransformByName(KarolMoveTargetName);
+        if (actionRunner != null && moveTarget != null)
+        {
+            actionRunner.MoveToTarget(moveTarget.position, 0f);
+
+            float waitForMoveStart = 0f;
+            while (!actionRunner.IsBusy && waitForMoveStart < 3f)
+            {
+                waitForMoveStart += Time.deltaTime;
+                yield return null;
+            }
+
+            while (actionRunner.IsBusy)
+                yield return null;
+        }
+
+        yield return null;
+
+        GameObject player = GameObject.FindWithTag("Player");
+
+        if (actionRunner != null)
+        {
+            if (player != null)
+            {
+                actionRunner.SetIdleFacingTarget(player.transform);
+                actionRunner.SetLiveLookTarget(player.transform);
+            }
+        }
+
+        if (karolDialogPoRuchu == null || kontrolerDialogu == null)
+            yield break;
+
+        while (player != null && !IsPlayerCloseEnoughForKarolDialog(player.transform))
+        {
+            if (actionRunner != null)
+            {
+                actionRunner.SetIdleFacingTarget(player.transform);
+                actionRunner.SetLiveLookTarget(player.transform);
+            }
+
+            yield return null;
+        }
+
+        InkVariableTransfer.WriteVariableBool(npcId, KarolShowtimePlayedVariableName, true);
+        kontrolerDialogu.SetupNPC(npcId, kontrolerDialogu.clearOnGameStart);
+        bool previousPauseWorldDuringDialog = kontrolerDialogu.pauseWorldDuringDialog;
+        kontrolerDialogu.pauseWorldDuringDialog = false;
+        kontrolerDialogu.StartDialog(karolDialogPoRuchu);
+
+        while (kontrolerDialogu != null && kontrolerDialogu.IsDialogActive)
+            yield return null;
+
+        if (kontrolerDialogu != null)
+            kontrolerDialogu.pauseWorldDuringDialog = previousPauseWorldDuringDialog;
+
+        if (actionRunner != null && player != null)
+        {
+            actionRunner.SetIdleFacingTarget(player.transform);
+            actionRunner.SetLiveLookTarget(player.transform);
+        }
+    }
+
+    private void SchedulePentagramUnlockAfterDialogIfNeeded()
+    {
+        if (kontrolerDialogu == null)
+            return;
+
+        if (idNpc != DanielNpcId && idNpc != KarolNpcId)
+            return;
+
+        if (!InkVariableTransfer.ReadGlobalVariableBool(PentagramReadyVariableName))
+            return;
+
+        if (InkVariableTransfer.ReadGlobalVariableBool(PentagramTalkUnlockedVariableName))
+            return;
+
+        if (pentagramUnlockCoroutine != null)
+            StopCoroutine(pentagramUnlockCoroutine);
+
+        pentagramUnlockCoroutine = StartCoroutine(UnlockPentagramAfterDialogEnds());
+    }
+
+    private IEnumerator UnlockPentagramAfterDialogEnds()
+    {
+        while (kontrolerDialogu != null && kontrolerDialogu.IsDialogActive)
+            yield return null;
+
+        if (!heardPentagramUnlockLineThisDialog)
+        {
+            pentagramUnlockCoroutine = null;
+            yield break;
+        }
+
+        pentagra pentagramScript = FindObjectOfType<pentagra>(true);
+        if (pentagramScript != null)
+            pentagramScript.enabled = true;
+
+        InkVariableTransfer.WriteGlobalVariableBool(PentagramTalkUnlockedVariableName, true);
+        pentagramUnlockCoroutine = null;
+    }
+
+    private void HandleDialogLineChanged(string line, string speaker)
+    {
+        if (kontrolerDialogu == null || string.IsNullOrWhiteSpace(line))
+            return;
+
+        if (idNpc != DanielNpcId && idNpc != KarolNpcId)
+            return;
+
+        if (GetNpcId() != kontrolerDialogu.dialogId)
+            return;
+
+        if (string.Equals(line.Trim(), PentagramUnlockLine, StringComparison.OrdinalIgnoreCase))
+            heardPentagramUnlockLineThisDialog = true;
+    }
+
+    private static Transform FindSceneTransformByName(string objectName)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+            return null;
+
+        Transform activeTransform = GameObject.Find(objectName)?.transform;
+        if (activeTransform != null)
+            return activeTransform;
+
+        return Resources.FindObjectsOfTypeAll<Transform>()
+            .FirstOrDefault(t =>
+                t != null &&
+                t.hideFlags == HideFlags.None &&
+                t.gameObject.scene.IsValid() &&
+                string.Equals(t.name, objectName, StringComparison.Ordinal));
+    }
+
+    private bool IsPlayerCloseEnoughForKarolDialog(Transform playerTransform)
+    {
+        Vector3 npcPosition = transform.position;
+        Vector3 playerPosition = playerTransform.position;
+        npcPosition.y = 0f;
+        playerPosition.y = 0f;
+        return Vector3.Distance(npcPosition, playerPosition) <= karolDialogDistance;
     }
 
     private TextAsset ResolveDialogAsset(string npcId, out ConditionalDialog selectedSpecialDialog, out bool shouldMarkIntroSeen)
@@ -448,4 +656,18 @@ public class Talk : MonoBehaviour, IInteractable
     {
         return $"npc_{idNpc}";
     }
+
+    private string GetPromptNpcName()
+    {
+        if (!string.IsNullOrWhiteSpace(nazwaNpcDoPrompta))
+            return nazwaNpcDoPrompta.Trim();
+
+        string objectName = gameObject.name ?? string.Empty;
+        int cloneIndex = objectName.IndexOf('(');
+        if (cloneIndex > 0)
+            objectName = objectName.Substring(0, cloneIndex);
+
+        return objectName.Trim();
+    }
 }
+

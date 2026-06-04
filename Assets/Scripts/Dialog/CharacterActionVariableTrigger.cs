@@ -45,7 +45,7 @@ public class CharacterActionVariableTrigger : MonoBehaviour
     [SerializeField] private VariableType variableType = VariableType.Bool;
     [SerializeField] private ConditionOperator conditionOperator = ConditionOperator.IsTrue;
     [SerializeField] private string expectedValue = "true";
-    [SerializeField] private bool verboseLogging = true;
+    [SerializeField] private bool verboseLogging = false;
 
     private bool hasTriggered = false;
     private bool lastConditionState = false;
@@ -69,11 +69,6 @@ public class CharacterActionVariableTrigger : MonoBehaviour
         elapsedSinceCheck = 0f;
         bool isConditionMet = EvaluateCondition();
 
-        if (verboseLogging)
-        {
-            Debug.Log($"[CharacterActionVariableTrigger] Check '{variableName}' for '{name}': met={isConditionMet}, scope={variableScope}, npc='{ResolveNpcId()}'");
-        }
-
         if (!isConditionMet)
         {
             lastConditionState = false;
@@ -91,7 +86,6 @@ public class CharacterActionVariableTrigger : MonoBehaviour
 
         if (actionSequence != null)
         {
-            Debug.Log($"[CharacterActionVariableTrigger] Warunek spelniony dla '{variableName}'. Uruchamiam sekwencje '{actionSequence.name}'.");
             actionSequence.Play();
         }
         else
@@ -118,9 +112,6 @@ public class CharacterActionVariableTrigger : MonoBehaviour
         bool currentValue = ReadBool();
         bool expected = ParseBool(expectedValue);
 
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionVariableTrigger] Bool '{variableName}' current={currentValue}, expected={expected}");
-
         return conditionOperator switch
         {
             ConditionOperator.IsTrue => currentValue,
@@ -135,8 +126,6 @@ public class CharacterActionVariableTrigger : MonoBehaviour
     {
         int currentValue = ReadInt();
         int expected = ParseInt(expectedValue);
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionVariableTrigger] Int '{variableName}' current={currentValue}, expected={expected}");
         return CompareNumbers(currentValue, expected);
     }
 
@@ -144,8 +133,6 @@ public class CharacterActionVariableTrigger : MonoBehaviour
     {
         float currentValue = ReadFloat();
         float expected = ParseFloat(expectedValue);
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionVariableTrigger] Float '{variableName}' current={currentValue}, expected={expected}");
         return CompareNumbers(currentValue, expected);
     }
 
@@ -153,9 +140,6 @@ public class CharacterActionVariableTrigger : MonoBehaviour
     {
         string currentValue = ReadString() ?? "";
         string expected = expectedValue ?? "";
-
-        if (verboseLogging)
-            Debug.Log($"[CharacterActionVariableTrigger] String '{variableName}' current='{currentValue}', expected='{expected}'");
 
         return conditionOperator switch
         {

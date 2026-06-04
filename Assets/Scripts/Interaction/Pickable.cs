@@ -61,6 +61,7 @@ public class Pickable : MonoBehaviour, IPickable
     [FormerlySerializedAs("destroyOnPickup")]
     [SerializeField] private bool zniszczPoPodniesieniu = true;
     [SerializeField] private string opisAkcji = "zabierz";
+    [SerializeField] private bool dodajDoInwentarza = true;
 
     [Header("Zmienna Ink Po Podniesieniu")]
     [FormerlySerializedAs("setInkVariableOnPickup")]
@@ -89,7 +90,7 @@ public class Pickable : MonoBehaviour, IPickable
 
     [Header("Daniel Candle Quest")]
     [SerializeField] private bool liczJakoSwieceDaniela = false;
-    [SerializeField] private bool verboseCandleLogging = true;
+    [SerializeField] private bool verboseCandleLogging = false;
 
     private bool isProcessing = false;
     private static bool danielCandleSessionInitialized = false;
@@ -120,6 +121,14 @@ public class Pickable : MonoBehaviour, IPickable
         return $"{opis} ({nazwaPrzedmiotu})";
     }
 
+    public void ConfigureRuntimePickup(string itemName, string actionDescription, bool destroyOnPickup, bool addToInventory)
+    {
+        nazwaPrzedmiotu = itemName;
+        opisAkcji = actionDescription;
+        zniszczPoPodniesieniu = destroyOnPickup;
+        dodajDoInwentarza = addToInventory;
+    }
+
     public bool CanPick()
     {
         if (!wymagajWarunkuInk || string.IsNullOrWhiteSpace(nazwaWarunkuInk))
@@ -143,11 +152,12 @@ public class Pickable : MonoBehaviour, IPickable
         isProcessing = true;
         DisableColliders();
 
-        Debug.Log($"[Pickable] Zebrales: {nazwaPrzedmiotu}");
-
-        PlayerInventory inventory = FindObjectOfType<PlayerInventory>();
-        if (inventory != null)
-            inventory.AddItem(nazwaPrzedmiotu);
+        if (dodajDoInwentarza)
+        {
+            PlayerInventory inventory = FindObjectOfType<PlayerInventory>();
+            if (inventory != null)
+                inventory.AddItem(nazwaPrzedmiotu);
+        }
 
         ApplyDanielCandleQuestProgress();
         ApplyInkVariableIfNeeded();
@@ -170,8 +180,6 @@ public class Pickable : MonoBehaviour, IPickable
         InkVariableTransfer.WriteVariableInt(DanielNpcId, DanielCandleCountVariableName, 0);
         danielCandleSessionInitialized = true;
 
-        if (verboseCandleLogging)
-            Debug.Log("[Pickable] Rozpoczecie nowej sesji Play - wyzerowano licznik swiec Daniela.");
     }
 
     private void ApplyDanielCandleQuestProgress()
@@ -188,8 +196,6 @@ public class Pickable : MonoBehaviour, IPickable
         if (kontrolerDialogu != null)
             kontrolerDialogu.SetInkVariable(DanielCandleCountVariableName, currentCandleCount);
 
-        if (verboseCandleLogging)
-            Debug.Log($"[Pickable] Swieca Daniela zebrana. liczba_swiec = {currentCandleCount}");
     }
 
     private void ApplyInkVariableIfNeeded()
@@ -205,7 +211,6 @@ public class Pickable : MonoBehaviour, IPickable
                 if (kontrolerDialogu != null && kontrolerDialogu.IsDialogActive)
                 {
                     kontrolerDialogu.SetInkVariable(nazwaZmiennejInk, parsedValue);
-                    Debug.Log($"[Pickable] Ustawiono zmienna Ink w aktualnym dialogu: {nazwaZmiennejInk} = {parsedValue}");
                 }
                 else
                 {
@@ -221,12 +226,10 @@ public class Pickable : MonoBehaviour, IPickable
                 }
 
                 WriteNpcVariable(idDocelowegoNpc, parsedValue);
-                Debug.Log($"[Pickable] Ustawiono zmienna Ink dla NPC '{idDocelowegoNpc}': {nazwaZmiennejInk} = {parsedValue}");
                 break;
 
             case InkVariableScope.Global:
                 WriteGlobalVariable(parsedValue);
-                Debug.Log($"[Pickable] Ustawiono globalna zmienna Ink: {nazwaZmiennejInk} = {parsedValue}");
                 break;
         }
     }
