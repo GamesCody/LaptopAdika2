@@ -1,1 +1,0 @@
-﻿{"inkVersion":21,"root":[[{"->":"start"},["done",{"#f":5,"#n":"g-0"}],null],"done",{"start":["#","^speaker: npc","/#","^Widzę, że Ci się udało. To mój notatnik.","\n","#","^speaker: npc","/#","^Dziękuję. Naprawdę mi pomogłeś.","\n","end",{"#f":1}],"global decl":["ev",false,{"VAR=":"quest_started"},false,{"VAR=":"quest_completed"},"/ev","end",null],"#f":1}],"listDefs":{}}
