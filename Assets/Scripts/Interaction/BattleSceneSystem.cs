@@ -4,6 +4,11 @@ using UnityEngine.SceneManagement;
 
 public class BattleSceneSystem : MonoBehaviour
 {
+    private const string DanielObjectName = "Daniel";
+    private const string DanielBattle2TargetName = "DanielSpaun2";
+    private const string KarolObjectName = "Karol";
+    private const string KarolBattle2TargetName = "KarolSpaun2";
+
     private static BattleSceneSystem instance;
 
     public static bool IsBattleSceneTransitionActive { get; private set; }
@@ -97,9 +102,15 @@ public class BattleSceneSystem : MonoBehaviour
             yield break;
 
         isBusy = true;
+        string completedBattleSceneName = currentBattleSceneName;
 
         if (playerWon)
+        {
             InkVariableTransfer.WriteVariableBool(QuestVariables.PROFESOR_NPC_ID, QuestVariables.PROFESOR_BATTLE_WON, true);
+
+            if (completedBattleSceneName == QuestVariables.SCENE_RITUAL_FIGHT)
+                InkVariableTransfer.WriteGlobalVariableBool(QuestVariables.DANIEL_KAROL_BATTLE2_WON, true);
+        }
 
         if (ownerScene.IsValid() && ownerScene.isLoaded)
             SceneManager.SetActiveScene(ownerScene);
@@ -119,6 +130,59 @@ public class BattleSceneSystem : MonoBehaviour
         SetPlayerTransitionState(false);
         currentBattleSceneName = string.Empty;
         isBusy = false;
+
+        if (playerWon && completedBattleSceneName == QuestVariables.SCENE_RITUAL_FIGHT)
+            StartCoroutine(MoveDanielAndKarolAfterBattle2Win());
+    }
+
+    private IEnumerator MoveDanielAndKarolAfterBattle2Win()
+    {
+        yield return null;
+
+        MoveNpcToTarget(DanielObjectName, DanielBattle2TargetName);
+        MoveNpcToTarget(KarolObjectName, KarolBattle2TargetName);
+    }
+
+    private static void MoveNpcToTarget(string npcObjectName, string targetObjectName)
+    {
+        Transform npcTransform = FindSceneTransformByName(npcObjectName);
+        Transform targetTransform = FindSceneTransformByName(targetObjectName);
+
+        if (npcTransform == null || targetTransform == null)
+            return;
+
+        CharacterActionRunner runner = npcTransform.GetComponent<CharacterActionRunner>();
+
+        if (runner != null)
+            runner.MoveToTarget(targetTransform.position, 0f);
+        else
+            npcTransform.position = targetTransform.position;
+    }
+
+    private static Transform FindSceneTransformByName(string objectName)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+            return null;
+
+        GameObject activeObject = GameObject.Find(objectName);
+        if (activeObject != null)
+            return activeObject.transform;
+
+        Transform[] allTransforms = Resources.FindObjectsOfTypeAll<Transform>();
+        for (int i = 0; i < allTransforms.Length; i++)
+        {
+            Transform current = allTransforms[i];
+
+            if (current != null &&
+                current.hideFlags == HideFlags.None &&
+                current.gameObject.scene.IsValid() &&
+                current.name == objectName)
+            {
+                return current;
+            }
+        }
+
+        return null;
     }
 
     private IEnumerator RestartCurrentBattleSceneCoroutine()
