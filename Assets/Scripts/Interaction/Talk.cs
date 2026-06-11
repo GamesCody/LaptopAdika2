@@ -19,6 +19,8 @@ public class Talk : MonoBehaviour, IInteractable
     private const string PentagramReadyVariableName = "pentagram_ready";
     private const string PentagramTalkUnlockedVariableName = "pentagram_talk_unlocked";
     private const string PentagramUnlockLine = "pip3 install shell-gpt --break-system-packages";
+    private const string Battle2ThanksLine = "Dziekuje ci za pomoc widzimy sie na zajeciach";
+    private const int ProfesorNpcId = 1234;
 
     [Serializable]
     public enum VariableScope
@@ -290,6 +292,8 @@ public class Talk : MonoBehaviour, IInteractable
     [Tooltip("Rozmiar procentowy tekstu akcji wzgledem domyslnej czcionki TMP, np. 80%.")]
     [Range(40, 100)]
     public int rozmiarTekstuAkcjiPrompta = 80;
+    [Tooltip("Jesli wlaczone, ten dialog nie zatrzyma calego swiata (Time.timeScale zostaje bez zmian).")]
+    public bool niePauzujSwiataPodczasDialogu = false;
 
     [Header("Dialogi Podstawowe")]
     [FormerlySerializedAs("firstTimeDialog")]
@@ -328,6 +332,9 @@ public class Talk : MonoBehaviour, IInteractable
     private Coroutine danielMoveCoroutine;
     private Coroutine pentagramUnlockCoroutine;
     private bool heardPentagramUnlockLineThisDialog;
+    private TextAsset profesorBattleWonDialog;
+    private TextAsset danielBattle2ThanksDialog;
+    private TextAsset karolBattle2ThanksDialog;
 
     private void OnEnable()
     {
@@ -404,7 +411,13 @@ public class Talk : MonoBehaviour, IInteractable
 
         specialDialog?.MarkPlayed(npcId);
 
+        bool previousPauseWorldDuringDialog = kontrolerDialogu.pauseWorldDuringDialog;
+        if (niePauzujSwiataPodczasDialogu)
+            kontrolerDialogu.pauseWorldDuringDialog = false;
+
         kontrolerDialogu.StartDialog(selectedDialog);
+
+        kontrolerDialogu.pauseWorldDuringDialog = previousPauseWorldDuringDialog;
 
         ScheduleDanielMoveAfterDialogIfNeeded(npcId, selectedDialog);
         ScheduleKarolMoveAfterDialogIfNeeded(npcId, selectedDialog);
@@ -623,6 +636,16 @@ public class Talk : MonoBehaviour, IInteractable
     {
         selectedSpecialDialog = null;
         shouldMarkIntroSeen = false;
+
+        if ((idNpc == DanielNpcId || idNpc == KarolNpcId) &&
+            InkVariableTransfer.ReadGlobalVariableBool(QuestVariables.DANIEL_KAROL_BATTLE2_WON))
+        {
+            return GetBattle2ThanksDialog();
+        }
+
+        if (idNpc == ProfesorNpcId && InkVariableTransfer.ReadVariableBool(npcId, QuestVariables.PROFESOR_BATTLE_WON))
+            return GetProfesorBattleWonDialog();
+
         bool introSeen = InkVariableTransfer.ReadVariableBool(npcId, flagaOdbytegoPowitania);
 
         if (priorytetDialoguPowitalnego && !introSeen && dialogPowitalny != null)
@@ -650,6 +673,55 @@ public class Talk : MonoBehaviour, IInteractable
         }
 
         return dialogDomyslny;
+    }
+
+    private TextAsset GetProfesorBattleWonDialog()
+    {
+        if (profesorBattleWonDialog != null)
+            return profesorBattleWonDialog;
+
+        const string json =
+            "{\"inkVersion\":21,\"root\":[[{\"->\":\"start\"},[\"done\",{\"#f\":5,\"#n\":\"g-0\"}],null],\"done\",{\"start\":[\"#\",\"^speaker: profesor\",\"/#\",\"^No, no. Widze, ze poprawka zakonczona sukcesem.\",\"\\n\",\"#\",\"^speaker: profesor\",\"/#\",\"^Zaliczone. Ale nie mysl, ze Dijkstra sam sie nauczy.\",\"\\n\",\"end\",{\"#f\":1}],\"#f\":1}],\"listDefs\":{}}";
+
+        profesorBattleWonDialog = new TextAsset(json);
+        return profesorBattleWonDialog;
+    }
+
+    private TextAsset GetBattle2ThanksDialog()
+    {
+        if (idNpc == DanielNpcId)
+        {
+            if (danielBattle2ThanksDialog == null)
+                danielBattle2ThanksDialog = CreateSingleLineDialog("Daniel", Battle2ThanksLine);
+
+            return danielBattle2ThanksDialog;
+        }
+
+        if (karolBattle2ThanksDialog == null)
+            karolBattle2ThanksDialog = CreateSingleLineDialog("Karol", Battle2ThanksLine);
+
+        return karolBattle2ThanksDialog;
+    }
+
+    private static TextAsset CreateSingleLineDialog(string speaker, string line)
+    {
+        string escapedSpeaker = EscapeInkJsonText(speaker);
+        string escapedLine = EscapeInkJsonText(line);
+        string json =
+            "{\"inkVersion\":21,\"root\":[[{\"->\":\"start\"},[\"done\",{\"#f\":5,\"#n\":\"g-0\"}],null],\"done\",{\"start\":[\"#\",\"^speaker: " +
+            escapedSpeaker +
+            "\",\"/#\",\"^" +
+            escapedLine +
+            "\",\"\\n\",\"end\",{\"#f\":1}],\"#f\":1}],\"listDefs\":{}}";
+
+        return new TextAsset(json);
+    }
+
+    private static string EscapeInkJsonText(string value)
+    {
+        return (value ?? string.Empty)
+            .Replace("\\", "\\\\")
+            .Replace("\"", "\\\"");
     }
 
     private string GetNpcId()

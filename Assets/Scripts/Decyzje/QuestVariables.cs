@@ -18,9 +18,12 @@ public static class QuestVariables
     // ===== PROFESOR QUEST - VARIABLES =====
     public const string PROFESOR_EXAM_UNLOCKED = "poprawkaZGrafow";
     public const string PROFESOR_BOSS_FIGHT_TRIGGERED = "walkaBoss1";
+    public const string PROFESOR_BATTLE_WON = "profesor_battle_won";
+    public const string DANIEL_KAROL_BATTLE2_WON = "daniel_karol_battle2_won";
 
     // ===== SCENE NAMES =====
     public const string SCENE_BOSS_FIGHT = "BattleScene";
+    public const string SCENE_RITUAL_FIGHT = "BattleScene2";
 
     // ===== QUEST TAGS (dla ProcessTags w Ink) =====
     public const string TAG_MACIEK_QUEST_COMPLETE = "maciekQuestComplete";
@@ -37,7 +40,9 @@ public static class QuestVariables
         {
             MACIEK_QUEST_COMPLETE,
             PROFESOR_EXAM_UNLOCKED,
-            PROFESOR_BOSS_FIGHT_TRIGGERED
+            PROFESOR_BOSS_FIGHT_TRIGGERED,
+            PROFESOR_BATTLE_WON,
+            DANIEL_KAROL_BATTLE2_WON
         };
     }
 
@@ -53,6 +58,8 @@ public static class QuestVariables
             MACIEK_QUEST_COMPLETE => "Quest Maćka ukończony",
             PROFESOR_EXAM_UNLOCKED => "Egzamin u Profesora dostępny",
             PROFESOR_BOSS_FIGHT_TRIGGERED => "Boss fight aktywowany",
+            PROFESOR_BATTLE_WON => "Boss fight wygrany",
+            DANIEL_KAROL_BATTLE2_WON => "Rytualny boss fight wygrany",
             _ => "Nieznana zmienna"
         };
     }

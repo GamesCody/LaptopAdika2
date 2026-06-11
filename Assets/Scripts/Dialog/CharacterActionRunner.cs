@@ -154,8 +154,9 @@ public class CharacterActionRunner : MonoBehaviour
         SetWalking(true);
         float elapsed = 0f;
         bool reachedTarget = false;
+        float deltaTime = GetMovementDeltaTime();
 
-        if (TryPrepareNavMeshMove(targetPosition, out Vector3 resolvedTargetPosition))
+        if (ShouldUseNavMeshForCurrentMove() && TryPrepareNavMeshMove(targetPosition, out Vector3 resolvedTargetPosition))
         {
             navMeshAgent.isStopped = false;
             navMeshAgent.updateRotation = false;
@@ -210,9 +211,10 @@ public class CharacterActionRunner : MonoBehaviour
 
                 Vector3 direction = navMeshAgent.desiredVelocity;
                 direction.y = 0f;
-                RotateTowards(direction);
+                RotateTowards(direction, deltaTime);
 
-                elapsed += Time.deltaTime;
+                deltaTime = GetMovementDeltaTime();
+                elapsed += deltaTime;
                 if (maxDuration > 0f && elapsed >= maxDuration)
                     break;
 
@@ -225,18 +227,19 @@ public class CharacterActionRunner : MonoBehaviour
         {
             while (Vector3.Distance(transform.position, targetPosition) > stoppingDistance)
             {
+                deltaTime = GetMovementDeltaTime();
                 Vector3 nextPosition = Vector3.MoveTowards(
                     transform.position,
                     targetPosition,
-                    moveSpeed * Time.deltaTime);
+                    moveSpeed * deltaTime);
 
                 Vector3 direction = targetPosition - transform.position;
                 direction.y = 0f;
-                RotateTowards(direction);
+                RotateTowards(direction, deltaTime);
 
                 ApplyDirectPositionStep(nextPosition - transform.position);
 
-                elapsed += Time.deltaTime;
+                elapsed += deltaTime;
                 if (maxDuration > 0f && elapsed >= maxDuration)
                     break;
 
@@ -279,18 +282,19 @@ public class CharacterActionRunner : MonoBehaviour
 
         while (Vector3.Distance(transform.position, targetPosition) > stoppingDistance)
         {
+            float deltaTime = GetMovementDeltaTime();
             Vector3 movement = Vector3.MoveTowards(
                 transform.position,
                 targetPosition,
-                moveSpeed * Time.deltaTime) - transform.position;
+                moveSpeed * deltaTime) - transform.position;
 
             Vector3 direction = targetPosition - transform.position;
             direction.y = 0f;
-            RotateTowards(direction);
+            RotateTowards(direction, deltaTime);
 
             ApplyDirectPositionStep(movement);
 
-            elapsed += Time.deltaTime;
+            elapsed += deltaTime;
             if (maxDuration > 0f && elapsed >= maxDuration)
                 break;
 
@@ -308,7 +312,7 @@ public class CharacterActionRunner : MonoBehaviour
 
         while (target != null && elapsed < effectiveDuration)
         {   
-            elapsed += Time.deltaTime;
+            elapsed += GetMovementDeltaTime();
             yield return null;
         }
 
@@ -329,7 +333,7 @@ public class CharacterActionRunner : MonoBehaviour
 
     private void RotateTowards(Vector3 direction)
     {
-        RotateTowards(direction, Time.deltaTime);
+        RotateTowards(direction, GetMovementDeltaTime());
     }
 
     private void RotateTowards(Vector3 direction, float deltaTime)
@@ -575,5 +579,20 @@ public class CharacterActionRunner : MonoBehaviour
     {
         isMoveRoutineActive = true;
         moveCoroutine = StartCoroutine(MoveRoutineDirect(targetPosition, maxDuration));
+    }
+
+    private float GetMovementDeltaTime()
+    {
+        if (Time.timeScale <= 0.0001f)
+            return Time.unscaledDeltaTime;
+
+        return Time.deltaTime;
+    }
+
+    private bool ShouldUseNavMeshForCurrentMove()
+    {
+        // NavMeshAgent simulation effectively pauses with the game,
+        // so during dialog pause we fall back to direct movement.
+        return Time.timeScale > 0.0001f;
     }
 }

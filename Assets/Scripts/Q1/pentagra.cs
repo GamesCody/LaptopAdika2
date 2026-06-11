@@ -103,7 +103,20 @@ public class pentagra : MonoBehaviour
     private IEnumerator LoadSceneWithDelay()
     {
         yield return new WaitForSeconds(delayBeforeSceneChange);
-        SceneManager.LoadScene(nextSceneName);
+        RestorePlayerViewBeforeBattle();
+        BattleSceneSystem.StartBattleScene(nextSceneName);
+    }
+
+    private void RestorePlayerViewBeforeBattle()
+    {
+        if (playerMovement != null)
+            playerMovement.enabled = true;
+
+        if (mainCamera != null)
+            mainCamera.gameObject.SetActive(true);
+
+        if (newCamera != null)
+            newCamera.SetActive(false);
     }
 
     private void OnTriggerExit(Collider other)

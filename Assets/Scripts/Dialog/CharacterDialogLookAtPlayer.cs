@@ -7,13 +7,16 @@ public class CharacterDialogLookAtPlayer : MonoBehaviour
     [SerializeField] private InkDialogController dialogController;
     [SerializeField] private CharacterActionRunner actionRunner;
     [SerializeField] private Transform lookTarget;
+    [SerializeField] private Transform dialogLookTargetOverride;
 
     [Header("Behavior")]
     [SerializeField] private bool restoreIdleRotationWhenDialogEnds = true;
     [SerializeField] private bool useDialogEvents = true;
+    [SerializeField] private bool useVariableBasedOverride = false;
+    [SerializeField] private string overrideVariableName = "";
+    [SerializeField] private bool overrideVariableExpectedValue = false;
 
     private bool wasLooking = false;
-
     private void Start()
     {
         if (talk == null)
@@ -71,14 +74,28 @@ public class CharacterDialogLookAtPlayer : MonoBehaviour
 
     private void RefreshLookState()
     {
-        if (actionRunner == null || dialogController == null || talk == null || lookTarget == null)
+        if (actionRunner == null || dialogController == null || talk == null)
             return;
 
         bool shouldLook = dialogController.IsDialogActive && dialogController.dialogId == $"npc_{talk.idNpc}";
 
         if (shouldLook)
         {
-            actionRunner.SetLiveLookTarget(lookTarget);
+            if (ShouldUseOverrideTarget())
+            {
+                if (wasLooking)
+                {
+                    actionRunner.ClearLiveLookTarget(false);
+                    wasLooking = false;
+                }
+
+                return;
+            }
+
+            Transform activeLookTarget = GetActiveLookTarget();
+            if (activeLookTarget != null)
+                actionRunner.SetLiveLookTarget(activeLookTarget);
+
             wasLooking = true;
             return;
         }
@@ -88,5 +105,38 @@ public class CharacterDialogLookAtPlayer : MonoBehaviour
             actionRunner.ClearLiveLookTarget(restoreIdleRotationWhenDialogEnds);
             wasLooking = false;
         }
+    }
+
+    private Transform GetActiveLookTarget()
+    {
+        if (ShouldUseOverrideTarget())
+            return dialogLookTargetOverride;
+
+        return lookTarget;
+    }
+
+    private bool ShouldUseOverrideTarget()
+    {
+        if (!useVariableBasedOverride || dialogLookTargetOverride == null || string.IsNullOrWhiteSpace(overrideVariableName))
+            return false;
+
+        return ReadOverrideVariableValue() == overrideVariableExpectedValue;
+    }
+
+    private bool ReadOverrideVariableValue()
+    {
+        try
+        {
+            if (dialogController != null)
+                return dialogController.GetInkVariable<bool>(overrideVariableName);
+        }
+        catch
+        {
+        }
+
+        if (talk == null)
+            return false;
+
+        return InkVariableTransfer.ReadVariableBool($"npc_{talk.idNpc}", overrideVariableName);
     }
 }

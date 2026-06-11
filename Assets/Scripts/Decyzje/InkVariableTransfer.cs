@@ -595,7 +595,7 @@ public class InkVariableTransfer : MonoBehaviour
         Log("[InkVariableTransfer] ⏳ Czekam 0.5 sekundy przed załadowaniem BattleScene...");
         yield return new WaitForSeconds(0.5f);
         Log("[InkVariableTransfer] 🎮 Ładuję BattleScene!");
-        SceneManager.LoadScene("BattleScene");
+        BattleSceneSystem.StartBattleScene(QuestVariables.SCENE_BOSS_FIGHT);
     }
 }
 

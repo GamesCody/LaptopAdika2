@@ -116,6 +116,7 @@ public class InkDialogController : MonoBehaviour
     private CursorLockMode prevCursorLockState = CursorLockMode.None;
     private float prevTimeScale = 1f;
     private float prevFixedDeltaTime = 0.02f;
+    private bool worldWasPausedForCurrentDialog = false;
 
     // GLOBALNA BLOKADA INTERAKCJI
     public bool IsDialogActive => panel != null && panel.activeSelf;
@@ -388,6 +389,9 @@ public class InkDialogController : MonoBehaviour
     }
 
     IEnumerator displayChoices() {
+        if (story == null)
+            yield break;
+
         bool pickedAnswear = false;
         var choices = story.currentChoices;
 
@@ -402,6 +406,12 @@ public class InkDialogController : MonoBehaviour
             int choiceIndex = i;
             choiceButtons[i].onClick.RemoveAllListeners();
             choiceButtons[i].onClick.AddListener(() => {
+                if (story == null)
+                {
+                    pickedAnswear = true;
+                    return;
+                }
+
                 // dissable buttons
                 foreach (var btn in choiceButtons)
                     btn.gameObject.SetActive(false);
@@ -422,8 +432,14 @@ public class InkDialogController : MonoBehaviour
     }
 
     IEnumerator DisplayDialog() {
-        while (story.canContinue) {     
+        while (story != null && story.canContinue) {
+            if (story == null)
+                yield break;
+
             lastLine = story.Continue()?.Trim() ?? "";
+            if (story == null)
+                yield break;
+
             ProcessTags();
 
             yield return StartCoroutine(TypeText(lastLine));
@@ -432,14 +448,17 @@ public class InkDialogController : MonoBehaviour
                 yield return Delay(autoAdvanceDelay) ;
             }
 
-            if (story.currentChoices != null && story.currentChoices.Count > 0) {
+            if (story != null && story.currentChoices != null && story.currentChoices.Count > 0) {
                 yield return StartCoroutine(displayChoices());
                 // #NOTE - saving variables here may be necessary in future 
             }
         }
 
-        SaveStoryVariablesToPrefs();
-        EndDialog();
+        if (story != null)
+            SaveStoryVariablesToPrefs();
+
+        if (IsDialogActive)
+            EndDialog();
     }
 
     IEnumerator Delay(float timeout) {
@@ -717,7 +736,7 @@ public class InkDialogController : MonoBehaviour
     IEnumerator LoadBattleSceneCoroutine()
     {
         yield return new WaitForSeconds(1f);
-        UnityEngine.SceneManagement.SceneManager.LoadScene("BattleScene");
+        BattleSceneSystem.StartBattleScene(QuestVariables.SCENE_BOSS_FIGHT);
     }
 
     void EndDialog() {
@@ -735,8 +754,9 @@ public class InkDialogController : MonoBehaviour
 
         EnablePlayerControls();
         
-        // Emit OnDialogEnded event
-        OnDialogEnded?.Invoke();
+        IsAnyDialogActive = false;
+
+        InvokeOnDialogEndedSafely();
         
         // Włącz PlayerInteraction script i interactionUI object z powrotem
         GameObject player = GameObject.FindWithTag("Player");
@@ -751,7 +771,6 @@ public class InkDialogController : MonoBehaviour
             }
         }
         
-        story = null;
         
         IsAnyDialogActive = false; // 🔥 FLAGA NA KOŃCU
     }
@@ -759,21 +778,46 @@ public class InkDialogController : MonoBehaviour
     void PauseWorldIfNeeded()
     {
         if (!pauseWorldDuringDialog)
+        {
+            worldWasPausedForCurrentDialog = false;
             return;
+        }
 
         prevTimeScale = Time.timeScale;
         prevFixedDeltaTime = Time.fixedDeltaTime;
         Time.timeScale = 0f;
         Time.fixedDeltaTime = 0f;
+        worldWasPausedForCurrentDialog = true;
     }
 
     void ResumeWorldIfNeeded()
     {
-        if (!pauseWorldDuringDialog)
+        if (!worldWasPausedForCurrentDialog)
             return;
 
-        Time.timeScale = prevTimeScale;
-        Time.fixedDeltaTime = prevFixedDeltaTime;
+        Time.timeScale = prevTimeScale > 0.0001f ? prevTimeScale : 1f;
+        Time.fixedDeltaTime = prevFixedDeltaTime > 0.0001f ? prevFixedDeltaTime : 0.02f;
+        worldWasPausedForCurrentDialog = false;
+    }
+
+    void InvokeOnDialogEndedSafely()
+    {
+        if (OnDialogEnded == null)
+            return;
+
+        foreach (Delegate handler in OnDialogEnded.GetInvocationList())
+        {
+            try
+            {
+                ((OnDialogEndedEvent)handler).Invoke();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning(
+                    $"[InkDialogController] Listener OnDialogEnded rzucil wyjatek: " +
+                    $"{handler.Method.DeclaringType?.Name}.{handler.Method.Name} -> {exception.Message}");
+            }
+        }
     }
 
     // 🔥 NOWA PUBLICZNA METODA: Bezpieczne wymuszenie zamknięcia dialogu

@@ -1,12 +1,12 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class DialogActionTrigger : MonoBehaviour
 {
     [System.Serializable]
     public class DialogAction
     {
-        public string triggerLine;      // linia dialogu, która uruchomia akcję
+        public string triggerLine;
         public GameObject targetCharacter;
         public CharacterAction[] actions;
     }
@@ -14,15 +14,27 @@ public class DialogActionTrigger : MonoBehaviour
     [System.Serializable]
     public class CharacterAction
     {
-        public enum ActionType { LookAt, MoveTo, Idle, ChangeCamera, Toggle, EnablePickable, DisableComponent, EnableComponent }
+        public enum ActionType
+        {
+            LookAt,
+            MoveTo,
+            Idle,
+            ChangeCamera,
+            Toggle,
+            EnablePickable,
+            DisableComponent,
+            EnableComponent,
+            DestroyObject
+        }
+
         public ActionType actionType;
-        public Transform target;        // dla LookAt i MoveTo
-        public Camera cameraToActivate; // dla ChangeCamera
-        public GameObject toggleObject; // dla Toggle - urządzenie do włączenia/wyłączenia
-        public GameObject pickableObject; // dla EnablePickable - przedmiot do zbierania
-        public GameObject targetGameObject; // dla DisableComponent/EnableComponent - obiekt docelowy
-        public string componentName; // nazwa komponentu do wyłączenia/włączenia (np. "MaciekVariable", "Animator")
-        public float duration = 1f;     // czas trwania akcji
+        public Transform target;
+        public Camera cameraToActivate;
+        public GameObject toggleObject;
+        public GameObject pickableObject;
+        public GameObject targetGameObject;
+        public string componentName;
+        public float duration = 1f;
     }
 
     [SerializeField] private List<DialogAction> dialogActions = new List<DialogAction>();
@@ -39,14 +51,13 @@ public class DialogActionTrigger : MonoBehaviour
 
     void OnDialogLineChanged(string line, string speaker)
     {
-        // Sprawdź czy któraś akcja powinna się uruchomić
         foreach (var action in dialogActions)
         {
-            // Porównaj z trimowaniem białych znaków
+            if (action == null || string.IsNullOrWhiteSpace(action.triggerLine) || string.IsNullOrWhiteSpace(line))
+                continue;
+
             if (line.Trim().Contains(action.triggerLine.Trim()))
-            {
                 ExecuteAction(action);
-            }
         }
     }
 
@@ -57,6 +68,9 @@ public class DialogActionTrigger : MonoBehaviour
             Debug.LogWarning("[DialogActionTrigger] Target character is null!");
             return;
         }
+
+        if (action.actions == null)
+            return;
 
         foreach (var charAction in action.actions)
         {
@@ -71,7 +85,6 @@ public class DialogActionTrigger : MonoBehaviour
                     break;
 
                 case CharacterAction.ActionType.Idle:
-                    // Idle - nic nie robić
                     Debug.Log($"[DialogActionTrigger] {action.targetCharacter.name} idle action");
                     break;
 
@@ -93,6 +106,10 @@ public class DialogActionTrigger : MonoBehaviour
 
                 case CharacterAction.ActionType.EnableComponent:
                     ExecuteEnableComponent(charAction.targetGameObject, charAction.componentName);
+                    break;
+
+                case CharacterAction.ActionType.DestroyObject:
+                    ExecuteDestroyObject(charAction.targetGameObject);
                     break;
             }
         }
@@ -126,7 +143,6 @@ public class DialogActionTrigger : MonoBehaviour
             return;
         }
 
-        // Wyłącz główną kamerę gracza
         Camera mainCamera = Camera.main;
         if (mainCamera != null)
         {
@@ -134,7 +150,6 @@ public class DialogActionTrigger : MonoBehaviour
             Debug.Log($"[DialogActionTrigger] Main camera disabled: {mainCamera.name}");
         }
 
-        // Włącz wybraną kamerę z inspektora
         newCamera.gameObject.SetActive(true);
         Debug.Log($"[DialogActionTrigger] Camera changed to: {newCamera.name}");
     }
@@ -170,9 +185,8 @@ public class DialogActionTrigger : MonoBehaviour
         Pickable pickable = pickableObject.GetComponent<Pickable>();
         if (pickable != null)
         {
-            // 🔥 Włącz component zamiast GameObjectu
             pickable.enabled = true;
-            pickableObject.SetActive(true); // Włącz też GameObject na wypadek
+            pickableObject.SetActive(true);
             Debug.Log($"[DialogActionTrigger] Enabled Pickable component: {pickableObject.name}");
         }
         else
@@ -181,7 +195,6 @@ public class DialogActionTrigger : MonoBehaviour
         }
     }
 
-    // 🔥 NOWA FUNKCJA: Wyłącz specificzny skrypt/komponent na obiekcie
     void ExecuteDisableComponent(GameObject target, string componentName)
     {
         if (target == null)
@@ -200,15 +213,14 @@ public class DialogActionTrigger : MonoBehaviour
         if (component != null && component is Behaviour behaviour)
         {
             behaviour.enabled = false;
-            Debug.Log($"[DialogActionTrigger] ✅ Wyłączono component '{componentName}' na {target.name}");
+            Debug.Log($"[DialogActionTrigger] Disabled component '{componentName}' on {target.name}");
         }
         else
         {
-            Debug.LogWarning($"[DialogActionTrigger] ❌ Component '{componentName}' nie znaleziony na {target.name}");
+            Debug.LogWarning($"[DialogActionTrigger] Component '{componentName}' nie znaleziony na {target.name}");
         }
     }
 
-    // 🔥 NOWA FUNKCJA: Włącz specificzny skrypt/komponent na obiekcie
     void ExecuteEnableComponent(GameObject target, string componentName)
     {
         if (target == null)
@@ -227,11 +239,23 @@ public class DialogActionTrigger : MonoBehaviour
         if (component != null && component is Behaviour behaviour)
         {
             behaviour.enabled = true;
-            Debug.Log($"[DialogActionTrigger] ✅ Włączono component '{componentName}' na {target.name}");
+            Debug.Log($"[DialogActionTrigger] Enabled component '{componentName}' on {target.name}");
         }
         else
         {
-            Debug.LogWarning($"[DialogActionTrigger] ❌ Component '{componentName}' nie znaleziony na {target.name}");
+            Debug.LogWarning($"[DialogActionTrigger] Component '{componentName}' nie znaleziony na {target.name}");
         }
+    }
+
+    void ExecuteDestroyObject(GameObject target)
+    {
+        if (target == null)
+        {
+            Debug.LogWarning("[DialogActionTrigger] DestroyObject: target is null!");
+            return;
+        }
+
+        Debug.Log($"[DialogActionTrigger] Destroying object: {target.name}");
+        Destroy(target);
     }
 }

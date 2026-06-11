@@ -1,90 +1,119 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
-
 public class DoorController : MonoBehaviour, IInteractable
 {
     public string doorID = "Door_1";
     public Animator animator;
-    public doorStates doorState= doorStates.closed;
+    public doorStates doorState = doorStates.closed;
 
-    public enum doorStates {
+    public enum doorStates
+    {
         open,
         closed,
         locked
-    };
+    }
 
     [Header("Minigra")]
     [SerializeField] private string minigameSceneName = "Linux";
-    
-    public string GetDescription() {
-        switch (doorState) {
-           case doorStates.closed:
-                return "Otwórz drzwi (E)";
-           case doorStates.open:
+
+    public string GetDescription()
+    {
+        ApplyLinuxUnlockStateIfNeeded();
+
+        switch (doorState)
+        {
+            case doorStates.closed:
+                return "Otworz drzwi (E)";
+            case doorStates.open:
                 return "Zamknij drzwi (E)";
-           case doorStates.locked:
-                return "Włam się (E)";
+            case doorStates.locked:
+                return "Wlam sie (E)";
             default:
-                Debug.LogError($"IPOSSIBLE STATE REACHED {doorState}");
-                return "IPOSSIBLE_STATE";
+                return "IMPOSSIBLE_STATE";
         }
     }
 
-    public bool CanInteract() {
-        return true; // Drzwi można zawsze otwierać/zamykać
+    public bool CanInteract()
+    {
+        return true;
     }
 
-    public void Interact() {
-        switch (doorState) {
-           case doorStates.closed:
+    public void Interact()
+    {
+        ApplyLinuxUnlockStateIfNeeded();
+
+        switch (doorState)
+        {
+            case doorStates.closed:
                 doorState = doorStates.open;
                 break;
-           case doorStates.open:
+
+            case doorStates.open:
                 doorState = doorStates.closed;
                 break;
-           case doorStates.locked:
-                // ETAP 1: Włamywanie - załaduj minigrę
-                Debug.Log($"[BreakableDoorController] Włamywanie drzwi: {doorID}");
-                
-                // Zapisz pozycję gracza przed zmianą sceny
-                if (PlayerPositionManager.Instance != null) {
-                    PlayerPositionManager.Instance.SavePlayerPositionNow();
-                    Debug.Log("[BreakableDoorController] Zapisano pozycję gracza");
-                }
 
-                // Załaduj scenę minigry
-                SceneManager.LoadScene(minigameSceneName);
-                break;
-            default:
-                Debug.LogError($"IPOSSIBLE STATE REACHED {doorState}");
+            case doorStates.locked:
+                DoorMinigameSceneSystem.StartMinigame(minigameSceneName);
                 break;
         }
 
-        playAnimation(doorState);
-
+        PlayAnimation(doorState);
     }
 
-    private void Start() {      
-        var tmp = GameStateManager.Instance.getDoorState(doorID);
-        doorState = tmp.state;
-        transform.rotation = tmp.rotation;
+    private void Start()
+    {
+        ApplyLinuxUnlockStateIfNeeded();
 
-        playAnimation(doorState);
+        if (GameStateManager.Instance != null)
+        {
+            if (GameStateManager.Instance.HasDoorState(doorID))
+            {
+                GameStateManager.DoorState savedState = GameStateManager.Instance.getDoorState(doorID);
+                doorState = savedState.state;
+
+                if (savedState.rotation != Quaternion.identity)
+                    transform.rotation = savedState.rotation;
+            }
+            else
+            {
+                GameStateManager.Instance.setDoorState(doorID, doorState, transform);
+            }
+        }
+
+        ApplyLinuxUnlockStateIfNeeded();
+        PlayAnimation(doorState);
     }
 
-    private void playAnimation(doorStates state) { 
-        GameStateManager.Instance.setDoorState(doorID, doorState, transform);
-        bool animationState = false;
-        if (state == doorStates.open) {
-            animationState = true;
-        }
+    public void SetResolvedDoorState(doorStates newState)
+    {
+        doorState = newState;
+        SaveLinuxUnlockStateIfNeeded(newState);
+        PlayAnimation(doorState);
+    }
 
-        if (animator != null) {
-            animator.SetBool("IsOpen", animationState);
-        }
-        else {
-            Debug.LogWarning($"[DoorController] Animator is null on {doorID} in SetDoorState");
-        }
-            
+    private void ApplyLinuxUnlockStateIfNeeded()
+    {
+        bool hasSpecificUnlock = LinuxDoorRuntimeState.IsUnlocked(doorID);
+        bool hasGlobalLinuxUnlock = minigameSceneName == "Linux" &&
+                                    LinuxDoorRuntimeState.AnyLinuxDoorUnlocked;
+
+        if ((hasSpecificUnlock || hasGlobalLinuxUnlock) && doorState == doorStates.locked)
+            doorState = doorStates.closed;
+    }
+
+    private void SaveLinuxUnlockStateIfNeeded(doorStates newState)
+    {
+        if (newState == doorStates.locked)
+            return;
+
+        LinuxDoorRuntimeState.MarkUnlocked(doorID);
+    }
+
+    private void PlayAnimation(doorStates state)
+    {
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.setDoorState(doorID, doorState, transform);
+
+        if (animator != null)
+            animator.SetBool("IsOpen", state == doorStates.open);
     }
 }
