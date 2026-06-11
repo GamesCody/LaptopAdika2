@@ -2,71 +2,153 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Manager do minigry terminalowej
-/// Śledzi czy wszystkie komendy są prawidłowe
-/// Zmienia scenę na "game" gdy wszystkie odpowiedzi są poprawne
+/// Manager do minigry terminalowej.
+/// Gdy wszystkie komendy sa poprawne, odblokowuje wskazane drzwi i wraca do gry.
 /// </summary>
 public class TerminalGameManager : MonoBehaviour
 {
+    private const string ForcedResolvedDoorID = "1";
+
     [SerializeField] private string nextSceneName = "Game";
-    [SerializeField] private string breakableDoorID = ""; // ID drzwi które mają zostać włamane
+    [SerializeField] private string breakableDoorID = "";
+    [SerializeField] private string[] additionalDoorIDs;
+    [SerializeField] private DoorController.doorStates resolvedDoorState = DoorController.doorStates.closed;
+
     private CommandChecker[] allCommandCheckers;
-    
-    void Start()
+    private bool hasCompleted;
+
+    private void Start()
     {
-        // Pokaż kursor i odblokuj go dla minigry terminalowej
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        // Szukaj wszystkich CommandChecker w scenie
         allCommandCheckers = FindObjectsOfType<CommandChecker>();
-        Debug.Log($"[TerminalGameManager] Znaleziono {allCommandCheckers.Length} CommandChecker komponentów");
     }
 
-    void Update()
+    private void Update()
     {
-        // Co klatkę sprawdzaj czy wszystkie są prawidłowe
         CheckAllAnswers();
     }
 
     private void CheckAllAnswers()
     {
-        if (allCommandCheckers.Length == 0)
+        if (hasCompleted || allCommandCheckers == null || allCommandCheckers.Length == 0)
             return;
 
-        // Sprawdź czy wszystkie CommandChecker mają prawidłową odpowiedź
-        bool allCorrect = true;
-        
-        foreach (var checker in allCommandCheckers)
+        foreach (CommandChecker checker in allCommandCheckers)
         {
-            if (!checker.IsCorrect())
-            {
-                allCorrect = false;
-                break;
-            }
+            if (checker == null || !checker.IsCorrect())
+                return;
         }
 
-        // Jeśli wszystkie prawidłowe - zmień scenę
-        if (allCorrect)
-        {
-            LoadGameScene();
-        }
+        LoadGameScene();
     }
 
     private void LoadGameScene()
     {
-        Debug.Log($"[TerminalGameManager] Wszystkie odpowiedzi prawidłowe! Ładuję scenę: {nextSceneName}");
-        
-        // Jeśli mamy przypisane ID drzwi do włamania - zapisz stan w GameStateManager
-        if (!string.IsNullOrEmpty(breakableDoorID) && GameStateManager.Instance != null)
-        {
-            GameStateManager.Instance.setDoorState(breakableDoorID, DoorController.doorStates.open);
-            Debug.Log($"[TerminalGameManager] Zapisano stan włamanych drzwi: {breakableDoorID} = true");
-        }
-        
-        // Ukryj i zablokuj kursor przed przejściem do głównej gry
+        if (hasCompleted)
+            return;
+
+        hasCompleted = true;
+        ApplyResolvedDoorState();
+
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
+
+        if (MaciekLaptopUltimateSystem.Instance != null && MaciekLaptopUltimateSystem.IsLinuxMinigameTransitionActive)
+        {
+            MaciekLaptopUltimateSystem.Instance.CompleteLinuxMinigameAndReturn();
+            return;
+        }
+
+        if (DoorMinigameSceneSystem.IsDoorMinigameSceneLoaded)
+        {
+            DoorMinigameSceneSystem.CompleteMinigameAndReturn();
+            return;
+        }
+
         SceneManager.LoadScene(nextSceneName);
+    }
+
+    private void ApplyResolvedDoorState()
+    {
+        if (GameStateManager.Instance == null)
+            SaveGlobalLinuxUnlock();
+
+        SaveDoorState(breakableDoorID);
+        SaveDoorState(NormalizeDoorID(breakableDoorID));
+        SaveDoorState(ForcedResolvedDoorID);
+
+        if (additionalDoorIDs == null)
+        {
+            ApplyResolvedDoorStateToSceneDoors();
+            return;
+        }
+
+        foreach (string extraDoorID in additionalDoorIDs)
+        {
+            SaveDoorState(extraDoorID);
+            SaveDoorState(NormalizeDoorID(extraDoorID));
+        }
+
+        ApplyResolvedDoorStateToSceneDoors();
+    }
+
+    private void SaveGlobalLinuxUnlock()
+    {
+        LinuxDoorRuntimeState.MarkUnlocked(ForcedResolvedDoorID);
+    }
+
+    private void SaveDoorState(string doorID)
+    {
+        if (string.IsNullOrWhiteSpace(doorID))
+            return;
+
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.setDoorState(doorID, resolvedDoorState);
+
+        LinuxDoorRuntimeState.MarkUnlocked(doorID);
+    }
+
+    private void ApplyResolvedDoorStateToSceneDoors()
+    {
+        DoorController[] doors = FindObjectsOfType<DoorController>(true);
+        foreach (DoorController door in doors)
+        {
+            if (door == null || !ShouldResolveDoor(door.doorID))
+                continue;
+
+            door.SetResolvedDoorState(resolvedDoorState);
+        }
+    }
+
+    private bool ShouldResolveDoor(string candidateDoorID)
+    {
+        if (string.IsNullOrWhiteSpace(candidateDoorID))
+            return false;
+
+        string normalizedCandidate = NormalizeDoorID(candidateDoorID);
+
+        if (normalizedCandidate == ForcedResolvedDoorID)
+            return true;
+
+        if (normalizedCandidate == NormalizeDoorID(breakableDoorID))
+            return true;
+
+        if (additionalDoorIDs == null)
+            return false;
+
+        foreach (string extraDoorID in additionalDoorIDs)
+        {
+            if (!string.IsNullOrWhiteSpace(extraDoorID) && normalizedCandidate == NormalizeDoorID(extraDoorID))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static string NormalizeDoorID(string value)
+    {
+        return LinuxDoorRuntimeState.NormalizeDoorID(value);
     }
 }

@@ -40,19 +40,36 @@ public class ButtonSceneChanger : MonoBehaviour
 
     public void LoadSceneByName(string _)
     {
+        if (BattleSceneSystem.IsBattleSceneLoaded)
+        {
+            PersistHealth();
+            BattleSceneSystem.CompleteBattleAndReturn(true);
+            return;
+        }
+
+        if (DoorMinigameSceneSystem.IsDoorMinigameSceneLoaded)
+        {
+            DoorMinigameSceneSystem.CompleteMinigameAndReturn();
+            return;
+        }
+
         // Upewnij się, że kursor jest odblokowany
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         Debug.Log("ButtonSceneChanger: Kursor odblokowany przed zmianą sceny");
         
-        // Zapisz healthValue w GameStateManager
+        PersistHealth();
+
+        SceneManager.LoadScene(sceneName);
+    }
+
+    private void PersistHealth()
+    {
         if (GameStateManager.Instance != null)
         {
             GameStateManager.Instance.SetPlayerHealth(healthValue);
             Debug.Log("ButtonSceneChanger: Ustawiono healthValue w GameStateManager: " + healthValue);
         }
-        
-        SceneManager.LoadScene(sceneName);
     }
 
     void CollectHealth()

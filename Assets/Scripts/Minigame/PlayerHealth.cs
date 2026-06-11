@@ -54,6 +54,19 @@ public class PlayerHealth : MonoBehaviour
         if (currentHealth <= 0)
         {
             Debug.Log("Gracz nie żyje!");
+
+            if (BattleSceneSystem.IsBattleSceneLoaded)
+            {
+                BattleSceneSystem.RestartCurrentBattleScene();
+                return;
+            }
+
+            if (DoorMinigameSceneSystem.IsDoorMinigameSceneLoaded)
+            {
+                DoorMinigameSceneSystem.RestartCurrentMinigame();
+                return;
+            }
+
             SceneManager.LoadScene(scena);
         }
     }

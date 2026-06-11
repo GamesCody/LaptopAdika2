@@ -8,11 +8,13 @@ public class PlayerInteraction : MonoBehaviour
     public float interactionDistance = 2f;
     public GameObject interactionUI;
     public TextMeshProUGUI interactionText;
+    [SerializeField] private float interactionBlockAfterDialogSeconds = 0.2f;
     [SerializeField] private bool useTextOutline = true;
     [SerializeField] private Color outlineColor = Color.black;
     [SerializeField] [Range(0f, 1f)] private float outlineWidth = 0.2f;
 
     private InkDialogController dialogController;
+    private float blockInteractionUntilUnscaledTime = 0f;
 
     private void Start()
     {
@@ -44,9 +46,10 @@ public class PlayerInteraction : MonoBehaviour
 
     private void ShowInteractionUI()
     {
-        if (interactionUI == null || InkDialogController.IsAnyDialogActive || SzymekBossFight.IsMinigameTransitionActive)
+        if (interactionUI == null || InkDialogController.IsAnyDialogActive || SzymekBossFight.IsMinigameTransitionActive || BattleSceneSystem.IsBattleSceneTransitionActive)
             return;
 
+        blockInteractionUntilUnscaledTime = Time.unscaledTime + interactionBlockAfterDialogSeconds;
         InteractionRay();
     }
 
@@ -55,7 +58,7 @@ public class PlayerInteraction : MonoBehaviour
         if (interactionUI == null || interactionText == null)
             return;
 
-        if (InkDialogController.IsAnyDialogActive || SzymekBossFight.IsMinigameTransitionActive)
+        if (InkDialogController.IsAnyDialogActive || SzymekBossFight.IsMinigameTransitionActive || BattleSceneSystem.IsBattleSceneTransitionActive)
         {
             interactionUI.SetActive(false);
             return;
@@ -101,13 +104,17 @@ public class PlayerInteraction : MonoBehaviour
     private bool HandleColliderInteraction(Component hitComponent)
     {
         bool hitSomething = false;
+        bool canUseInteractionKey = Keyboard.current != null &&
+                                    Keyboard.current.eKey.wasPressedThisFrame &&
+                                    Time.unscaledTime >= blockInteractionUntilUnscaledTime;
+
         IInteractable interactable = hitComponent.GetComponent<IInteractable>();
         if (interactable != null && interactable.CanInteract())
         {
             hitSomething = true;
             interactionText.text = interactable.GetDescription();
 
-            if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            if (canUseInteractionKey)
                 interactable.Interact();
         }
 
@@ -122,7 +129,7 @@ public class PlayerInteraction : MonoBehaviour
                 hitSomething = true;
                 interactionText.text = pickable.GetPickDescription();
 
-                if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                if (canUseInteractionKey)
                     pickable.Pick();
             }
         }
@@ -135,10 +142,21 @@ public class PlayerInteraction : MonoBehaviour
         if (!useTextOutline || interactionText == null || interactionText.fontSharedMaterial == null)
             return;
 
-        Material outlinedMaterial = new Material(interactionText.fontSharedMaterial);
-        interactionText.fontSharedMaterial = outlinedMaterial;
-        interactionText.outlineColor = outlineColor;
-        interactionText.outlineWidth = outlineWidth;
-        interactionText.UpdateMeshPadding();
+        try
+        {
+            Material outlinedMaterial = new Material(interactionText.fontSharedMaterial);
+            interactionText.fontSharedMaterial = outlinedMaterial;
+
+            if (interactionText.fontSharedMaterial == null)
+                return;
+
+            interactionText.outlineColor = outlineColor;
+            interactionText.outlineWidth = outlineWidth;
+            interactionText.UpdateMeshPadding();
+        }
+        catch
+        {
+            useTextOutline = false;
+        }
     }
 }

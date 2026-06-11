@@ -18,6 +18,7 @@ public static class QuestVariables
     // ===== PROFESOR QUEST - VARIABLES =====
     public const string PROFESOR_EXAM_UNLOCKED = "poprawkaZGrafow";
     public const string PROFESOR_BOSS_FIGHT_TRIGGERED = "walkaBoss1";
+    public const string PROFESOR_BATTLE_WON = "profesor_battle_won";
 
     // ===== SCENE NAMES =====
     public const string SCENE_BOSS_FIGHT = "BattleScene";
@@ -37,7 +38,8 @@ public static class QuestVariables
         {
             MACIEK_QUEST_COMPLETE,
             PROFESOR_EXAM_UNLOCKED,
-            PROFESOR_BOSS_FIGHT_TRIGGERED
+            PROFESOR_BOSS_FIGHT_TRIGGERED,
+            PROFESOR_BATTLE_WON
         };
     }
 
@@ -53,6 +55,7 @@ public static class QuestVariables
             MACIEK_QUEST_COMPLETE => "Quest Maćka ukończony",
             PROFESOR_EXAM_UNLOCKED => "Egzamin u Profesora dostępny",
             PROFESOR_BOSS_FIGHT_TRIGGERED => "Boss fight aktywowany",
+            PROFESOR_BATTLE_WON => "Boss fight wygrany",
             _ => "Nieznana zmienna"
         };
     }

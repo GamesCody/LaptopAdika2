@@ -6,33 +6,35 @@ VAR Fight = false
 
 -> start
 
-== start ==
-
+=== start ===
 { taskCompleted3:
-    // Zadanie zostało wykonane wcześniej
-    Teacher: Świetnie się spisałeś z tym raportem. Dobrze Cię widzieć!
+    # speaker: profesor
+    Swietnie sie spisales z tym raportem. Dobrze Cie widziec!
 
     { allTasksDone:
-        Teacher: Widzę, że nie tylko mnie pomogłeś!
-        Teacher: Chciałbyś może poprawkę?
+        # speaker: profesor
+        Widze, ze nie tylko mnie pomogles!
+        # speaker: profesor
+        Chcialbys moze poprawke?
         + [Pewnie]
-            -> Walka
-        + [Później]
+            -> walka
+        + [Pozniej]
             -> refuse
     }
 
-    -> DONE
+    -> END
 - else:
-    // Zadanie NIE jest wykonane
     { greeted3 == false:
         ~ greeted3 = true
-        Teacher: Witaj! Potrzebuję twojej pomocy.
-        Teacher: Czy możesz dostarczyć ten raport do gabinetu dyrektora?
+        # speaker: profesor
+        Witaj! Potrzebuje twojej pomocy.
+        # speaker: profesor
+        Czy mozesz dostarczyc ten raport do gabinetu dyrektora?
 
-        + [Już mam raport]
+        + [Juz mam raport]
             ~ Report = true
             -> check
-        + [Jasne, wezmę go]
+        + [Jasne, wezme go]
             -> check
 
     - else:
@@ -40,46 +42,47 @@ VAR Fight = false
     }
 }
 
-== check ==
+=== check ===
 { Report:
-    // Raport dostarczony
-    Teacher: Wspaniale! Raport dostarczony! Dziękuję Ci bardzo za pomoc.
+    # speaker: profesor
+    Wspaniale! Raport dostarczony! Dziekuje Ci bardzo za pomoc.
     ~ taskCompleted3 = true
 
     { allTasksDone:
-        Teacher: Widzę, że nie tylko mnie pomogłeś!
-        Teacher: Chciałbyś może poprawkę?
+        # speaker: profesor
+        Widze, ze nie tylko mnie pomogles!
+        # speaker: profesor
+        Chcialbys moze poprawke?
         + [Pewnie]
-            -> Walka
-        + [Później]
+            -> walka
+        + [Pozniej]
             -> refuse
     }
 
-    -> DONE
+    -> END
 - else:
-    // Gracz nie dostarczył jeszcze raportu
-    Teacher: Czy dostarczyłeś raport dyrektorowi?
+    # speaker: profesor
+    Czy dostarczyles raport dyrektorowi?
 
-    + [Zaraz go zaniosę]
+    + [Zaraz go zaniose]
         -> accept
     + [Nie dam rady teraz]
         -> refuse
 }
 
-== Walka ==
-Szykuj się!
-// pauza – przejście do właściwego rozpoczęcia walki
--> Walka_Set
-
-== Walka_Set ==
-Szykuj się!
+=== walka ===
+# speaker: narrator
+Szykuj sie!
+# bossFightTriggered
 ~ Fight = true
--> DONE
+-> END
 
-== accept ==
-Teacher: Idealnie! Dziękuję za Twój czas i chęć pomocy.
--> DONE
+=== accept ===
+# speaker: profesor
+Idealnie! Dziekuje za Twoj czas i chec pomocy.
+-> END
 
-== refuse ==
-Teacher: Rozumiem, żaden problem. Wróć, kiedy będziesz mógł/mogła.
--> DONE
+=== refuse ===
+# speaker: profesor
+Rozumiem, zaden problem. Wroc, kiedy bedziesz mogl lub mogla.
+-> END

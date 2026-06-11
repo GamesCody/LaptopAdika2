@@ -54,6 +54,7 @@
     <Compile Include="Assets\Scripts\Q1\DanielRitualPlacementSpot.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\EnvMapAnimator.cs" />
     <Compile Include="Assets\unityUJDgame-main\Assets\TutorialInfo\Scripts\Readme.cs" />
+    <Compile Include="Assets\Scripts\Interaction\DoorMinigameSceneSystem.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextSelector_A.cs" />
     <Compile Include="Assets\Scripts\Minigame\ButtonSceneChanger.cs" />
     <Compile Include="Assets\Scripts\PlayerPositionManager.cs" />
@@ -93,6 +94,8 @@
     <Compile Include="Assets\Scripts\Q1\CandleCollector.cs" />
     <Compile Include="Assets\Scripts\Minigame\VimPlatformSpawner.cs" />
     <Compile Include="Assets\Scripts\Decyzje\QuestTrigger.cs" />
+    <Compile Include="Assets\Scripts\Interaction\LinuxDoorRuntimeState.cs" />
+    <Compile Include="Assets\Scripts\Interaction\BattleSceneSystem.cs" />
     <Compile Include="Assets\Scripts\AngleCamera.cs" />
     <Compile Include="Assets\Scripts\Q1\laptopMacka.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexJitter.cs" />
@@ -121,6 +124,7 @@
     <Compile Include="Assets\Scripts\Q1\DanielRitualManager.cs" />
     <Compile Include="Assets\Scripts\Minigame\GP3.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexShakeA.cs" />
+    <Compile Include="Assets\Scripts\Interaction\BreakableDoorController.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark01_UGUI.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\SimpleScript.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark04.cs" />
@@ -135,6 +139,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TextMeshSpawner.cs" />
     <Compile Include="Assets\Scripts\Minigame\DzialkoLaseroweShooter.cs" />
     <Compile Include="Assets\Scripts\Q1\SimplePulse.cs" />
+    <Compile Include="Assets\Scripts\Q1\MaciekLaptopUltimateSystem.cs" />
     <Compile Include="Assets\Scripts\Decyzje\QuestManager.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\CameraController.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\Pushable.cs" />

@@ -147,7 +147,16 @@ public class CharacterActionSequence : MonoBehaviour
             return step.targetTransform;
 
         if (step.targetObject != null)
-            return step.targetObject.transform;
+        {
+            try
+            {
+                return step.targetObject.transform;
+            }
+            catch (MissingReferenceException)
+            {
+                return null;
+            }
+        }
 
         return null;
     }

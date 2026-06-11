@@ -1,63 +1,147 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
-// Attach this to a GameObject with a Collider (2D or 3D) set as Trigger.
-// When an object tagged "Player" enters the trigger, unlocks the door and returns to game.
 public class WinTrigger : MonoBehaviour
 {
-    [SerializeField] private string playerTag = "Player2D";
-    [SerializeField] private string doorID = "BreakableDoor_1"; // 🔥 ID drzwi do odblokowywania
-    [SerializeField] private string returnSceneName = "Game"; // 🔥 Scena do której wrócić
+    private const string ForcedResolvedDoorID = "1";
 
-    void Reset()
+    [SerializeField] private string playerTag = "Player2D";
+    [SerializeField] private string doorID = "BreakableDoor_1";
+    [SerializeField] private string returnSceneName = "Game";
+    [SerializeField] private DoorController.doorStates resolvedDoorState = DoorController.doorStates.closed;
+    [SerializeField] private string[] additionalDoorIDs;
+
+    private void Reset()
     {
-        // Try to mark existing collider as trigger so it's ready by default in the editor
-        var col2D = GetComponent<Collider2D>();
+        Collider2D col2D = GetComponent<Collider2D>();
         if (col2D != null)
             col2D.isTrigger = true;
-
     }
 
-    void Start()
+    private void Update()
     {
-        // 🔥 DEBUG: Sprawdzenie konfiguracji
-        Collider2D col = GetComponent<Collider2D>();
-        Rigidbody2D rb = GetComponent<Rigidbody2D>();
-        
-        Debug.Log($"[WinTrigger] Start: Collider2D={col != null}, isTrigger={col?.isTrigger}, Rigidbody2D={rb != null}");
-        
-        if (col == null)
-            Debug.LogWarning("[WinTrigger] ❌ BRAK Collider2D!");
-        if (rb == null)
-            Debug.LogWarning("[WinTrigger] ❌ BRAK Rigidbody2D! Trigger events nie będą działać!");
-    }
- void Update()
-    {
-        if (Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            Debug.Log("[ResetLevel] Reloading current scene...");
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
     }
-    void OnTriggerEnter2D(Collider2D other)
+
+    private void OnTriggerEnter2D(Collider2D other)
     {
-        Debug.Log($"[WinTrigger] Coś weszło: {other.gameObject.name}, tag: {other.tag}");
-        
-        if (other != null && other.CompareTag(playerTag))
+        if (other == null || !IsPlayerMatch(other))
+            return;
+
+        ApplyResolvedDoorState();
+
+        if (MaciekLaptopUltimateSystem.Instance != null && MaciekLaptopUltimateSystem.IsLinuxMinigameTransitionActive)
         {
-            Debug.Log("🎉 WYGRAŁEŚ! Odblokowywanie drzwi...");
-            
-            // 🔥 Oznacz drzwi jako włamane w GameStateManager
+            MaciekLaptopUltimateSystem.Instance.CompleteLinuxMinigameAndReturn();
+            return;
+        }
+
+        if (DoorMinigameSceneSystem.IsDoorMinigameSceneLoaded)
+        {
+            DoorMinigameSceneSystem.CompleteMinigameAndReturn();
+            return;
+        }
+
+        SceneManager.LoadScene(returnSceneName);
+    }
+
+    private void ApplyResolvedDoorState()
+    {
+        SaveUnlockFlags(doorID);
+        SaveUnlockFlags(ForcedResolvedDoorID);
+
+        if (additionalDoorIDs != null)
+        {
+            foreach (string extraDoorID in additionalDoorIDs)
+                SaveUnlockFlags(extraDoorID);
+        }
+
+        DoorController[] doors = FindObjectsOfType<DoorController>(true);
+        int matchedDoorCount = 0;
+
+        foreach (DoorController door in doors)
+        {
+            if (door == null || !ShouldResolveDoor(door.doorID))
+                continue;
+
+            matchedDoorCount++;
+            door.SetResolvedDoorState(resolvedDoorState);
+
             if (GameStateManager.Instance != null)
-            {
-                GameStateManager.Instance.setDoorState(doorID, DoorController.doorStates.closed);
-                Debug.Log($"[WinTrigger] Ustawiono stan drzwi: {doorID} = włamane");
-            }
-            
-            // 🔥 Wróć do głównej sceny
-            SceneManager.LoadScene(returnSceneName);
+                GameStateManager.Instance.setDoorState(door.doorID, resolvedDoorState);
+        }
+
+        if (matchedDoorCount > 0)
+            return;
+
+        foreach (DoorController door in doors)
+        {
+            if (door == null || door.doorState != DoorController.doorStates.locked)
+                continue;
+
+            door.SetResolvedDoorState(resolvedDoorState);
+
+            if (GameStateManager.Instance != null)
+                GameStateManager.Instance.setDoorState(door.doorID, resolvedDoorState);
         }
     }
 
+    private bool IsPlayerMatch(Collider2D other)
+    {
+        if (other == null)
+            return false;
+
+        return other.CompareTag(playerTag) || other.CompareTag("Player") || other.CompareTag("Player2D");
+    }
+
+    private void SaveUnlockFlags(string targetDoorID)
+    {
+        LinuxDoorRuntimeState.MarkUnlocked(targetDoorID);
+    }
+
+    private bool ShouldResolveDoor(string candidateDoorID)
+    {
+        if (string.IsNullOrWhiteSpace(candidateDoorID))
+            return false;
+
+        if (candidateDoorID == doorID)
+            return true;
+
+        if (candidateDoorID == ForcedResolvedDoorID)
+            return true;
+
+        if (additionalDoorIDs != null)
+        {
+            foreach (string extraDoorID in additionalDoorIDs)
+            {
+                if (!string.IsNullOrWhiteSpace(extraDoorID) && candidateDoorID == extraDoorID)
+                    return true;
+            }
+        }
+
+        string normalizedCandidate = NormalizeDoorID(candidateDoorID);
+        if (normalizedCandidate == ForcedResolvedDoorID)
+            return true;
+
+        if (normalizedCandidate == NormalizeDoorID(doorID))
+            return true;
+
+        if (additionalDoorIDs != null)
+        {
+            foreach (string extraDoorID in additionalDoorIDs)
+            {
+                if (!string.IsNullOrWhiteSpace(extraDoorID) && normalizedCandidate == NormalizeDoorID(extraDoorID))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string NormalizeDoorID(string value)
+    {
+        return LinuxDoorRuntimeState.NormalizeDoorID(value);
+    }
 }

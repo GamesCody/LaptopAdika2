@@ -31,7 +31,7 @@ public class GameStateManager : MonoBehaviour
 
     [Header("Opcjonalne ustawienia")]
 
-    [Tooltip("Jeśli puste, manager działa dla każdej sceny. Jeśli ustawione, działa tylko dla tej sceny.")]
+    [Tooltip("JeĹ›li puste, manager dziaĹ‚a dla kaĹĽdej sceny. JeĹ›li ustawione, dziaĹ‚a tylko dla tej sceny.")]
 
     public string targetSceneName = "";
 
@@ -45,16 +45,16 @@ public class GameStateManager : MonoBehaviour
 
     public List<ObjectState> objectStates = new List<ObjectState>();
 
-    // 🔥 STAN WŁAMANYCH DRZWI - zapamiętywanie które drzwi zostały już włamane
+    // đź”Ą STAN WĹAMANYCH DRZWI - zapamiÄ™tywanie ktĂłre drzwi zostaĹ‚y juĹĽ wĹ‚amane
     private Dictionary<string,  DoorState> breakableDoorStates = new Dictionary<string,  DoorState>();
     
-    // 🔥 HEALTHVALUE Z MINIGRY - przechowywanie wartości zdrowia z minigry
+    // đź”Ą HEALTHVALUE Z MINIGRY - przechowywanie wartoĹ›ci zdrowia z minigry
     private int playerHealth = 0;
     
-    // 🎮 PAPIER KAMIEŃ NOŻYCE - informacja o wygranej gracza
+    // đźŽ® PAPIER KAMIEĹ NOĹ»YCE - informacja o wygranej gracza
     private bool playerWonPapierKamienNozyce = false;
     
-    // 🔥 OBIEKTY ZALEŻNE OD QUESTÓW - będą zarządzane na podstawie postępu
+    // đź”Ą OBIEKTY ZALEĹ»NE OD QUESTĂ“W - bÄ™dÄ… zarzÄ…dzane na podstawie postÄ™pu
     private GameObject[] questDependentObjectsToDeactivate;
     private GameObject[] questDependentObjectsToActivate;
 
@@ -124,7 +124,7 @@ public class GameStateManager : MonoBehaviour
 
         Log($"[GSM] Scene loaded: {scene.name} - starting RestoreStates");
 
-        // odczekaj jedną klatkę, żeby scena była w pełni załadowana
+        // odczekaj jednÄ… klatkÄ™, ĹĽeby scena byĹ‚a w peĹ‚ni zaĹ‚adowana
 
         StartCoroutine(RestoreStates());
 
@@ -138,7 +138,7 @@ public class GameStateManager : MonoBehaviour
 
         Log("[GSM] RestoreStates coroutine started");
 
-        yield return null; // czekamy jedną klatkę
+        yield return null; // czekamy jednÄ… klatkÄ™
 
 
 
@@ -152,9 +152,9 @@ public class GameStateManager : MonoBehaviour
 
 
 
-        // zamiast ręcznej rekurencji, korzystamy z GetComponentsInChildren(true)
+        // zamiast rÄ™cznej rekurencji, korzystamy z GetComponentsInChildren(true)
 
-        // aby znaleźć także nieaktywne obiekty
+        // aby znaleĹşÄ‡ takĹĽe nieaktywne obiekty
 
         foreach (var root in roots)
 
@@ -200,7 +200,7 @@ public class GameStateManager : MonoBehaviour
 
     {
 
-        // metoda zastąpiona — używamy GetComponentsInChildren(true) w RestoreStates
+        // metoda zastÄ…piona â€” uĹĽywamy GetComponentsInChildren(true) w RestoreStates
 
         return;
 
@@ -235,7 +235,7 @@ public class GameStateManager : MonoBehaviour
     }
     
     /// <summary>
-    /// Zapisuje stan GameObjectu do listy objectStates używając jego nazwy jako ID
+    /// Zapisuje stan GameObjectu do listy objectStates uĹĽywajÄ…c jego nazwy jako ID
     /// </summary>
     public void SaveObjectState(GameObject obj, bool activeState)
     {
@@ -243,23 +243,65 @@ public class GameStateManager : MonoBehaviour
         
         string objectID = obj.name;
         SetState(objectID, activeState);
-        Log($"[GSM] 💾 SaveObjectState: {objectID} = {activeState}");
+        Log($"[GSM] đź’ľ SaveObjectState: {objectID} = {activeState}");
     }
 
-    // 🔥 ZAPISZ STAN WŁAMANYCH DRZWI
+    // STAN WLAMANYCH DRZWI
     public void setDoorState(string doorID, DoorController.doorStates state, Transform doorTransform) {
-        breakableDoorStates[doorID] = new DoorState { state = state, rotation = doorTransform.rotation };  ;
+        string normalizedDoorID = NormalizeDoorID(doorID);
+        if (string.IsNullOrWhiteSpace(normalizedDoorID))
+            return;
+
+        Quaternion rotation = doorTransform != null ? doorTransform.rotation : Quaternion.identity;
+        breakableDoorStates[normalizedDoorID] = new DoorState { state = state, rotation = rotation };
     }
     public void setDoorState(string doorID, DoorController.doorStates state) {
-        breakableDoorStates[doorID] = new DoorState { state = state, rotation = new Quaternion() }; 
-        Debug.LogError("saving state");
+        string normalizedDoorID = NormalizeDoorID(doorID);
+        if (string.IsNullOrWhiteSpace(normalizedDoorID))
+            return;
+
+        Quaternion rotation = Quaternion.identity;
+        if (breakableDoorStates.TryGetValue(normalizedDoorID, out DoorState existingState))
+            rotation = existingState.rotation;
+
+        breakableDoorStates[normalizedDoorID] = new DoorState { state = state, rotation = rotation };
     }
-    // 🔥 ODCZYTAJ STAN WŁAMANYCH DRZWI
     public DoorState getDoorState(string doorID) {
-        return breakableDoorStates[doorID];
+        string normalizedDoorID = NormalizeDoorID(doorID);
+        if (string.IsNullOrWhiteSpace(normalizedDoorID))
+            return new DoorState { state = DoorController.doorStates.closed, rotation = Quaternion.identity };
+
+        if (breakableDoorStates.TryGetValue(normalizedDoorID, out DoorState state))
+            return state;
+
+        DoorState defaultState = new DoorState {
+            state = DoorController.doorStates.closed,
+            rotation = Quaternion.identity
+        };
+
+        breakableDoorStates[normalizedDoorID] = defaultState;
+        return defaultState;
     }
 
-    // 🔥 ZAPISZ HEALTHVALUE Z MINIGRY
+    public bool HasDoorState(string doorID)
+    {
+        string normalizedDoorID = NormalizeDoorID(doorID);
+        if (string.IsNullOrWhiteSpace(normalizedDoorID))
+            return false;
+
+        return breakableDoorStates.ContainsKey(normalizedDoorID);
+    }
+
+    private static string NormalizeDoorID(string doorID)
+    {
+        if (string.IsNullOrWhiteSpace(doorID))
+            return string.Empty;
+
+        return doorID.Replace("BreakableDoor_", "").Replace("Door_", "").Trim();
+    }
+
+
+    // đź”Ą ZAPISZ HEALTHVALUE Z MINIGRY
 
     public void SetPlayerHealth(int health)
 
@@ -271,7 +313,7 @@ public class GameStateManager : MonoBehaviour
 
     }
 
-    // 🔥 ODCZYTAJ HEALTHVALUE Z MINIGRY
+    // đź”Ą ODCZYTAJ HEALTHVALUE Z MINIGRY
 
     public int GetPlayerHealth()
 
@@ -281,7 +323,7 @@ public class GameStateManager : MonoBehaviour
 
     }
 
-    // 🎮 ZAPISZ STAN WYGRANEJ W PAPIER KAMIEŃ NOŻYCE
+    // đźŽ® ZAPISZ STAN WYGRANEJ W PAPIER KAMIEĹ NOĹ»YCE
 
     public void SetPlayerWonPapierKamienNozyce(bool won)
 
@@ -293,7 +335,7 @@ public class GameStateManager : MonoBehaviour
 
     }
 
-    // 🎮 ODCZYTAJ STAN WYGRANEJ W PAPIER KAMIEŃ NOŻYCE
+    // đźŽ® ODCZYTAJ STAN WYGRANEJ W PAPIER KAMIEĹ NOĹ»YCE
 
     public bool GetPlayerWonPapierKamienNozyce()
 
@@ -303,11 +345,11 @@ public class GameStateManager : MonoBehaviour
 
     }
 
-    // 🔥 USTAW OBIEKTY ZALEŻNE OD QUESTÓW
+    // đź”Ą USTAW OBIEKTY ZALEĹ»NE OD QUESTĂ“W
 
     /// <summary>
 
-    /// Rejestruje obiekty które będą zarządzane na podstawie postępu questów
+    /// Rejestruje obiekty ktĂłre bÄ™dÄ… zarzÄ…dzane na podstawie postÄ™pu questĂłw
 
     /// </summary>
 
@@ -319,7 +361,7 @@ public class GameStateManager : MonoBehaviour
 
         questDependentObjectsToActivate = toActivate;
 
-        Log($"[GSM] Zarejestrowano obiekty zależne od questów: deactivate={toDeactivate?.Length ?? 0}, activate={toActivate?.Length ?? 0}");
+        Log($"[GSM] Zarejestrowano obiekty zaleĹĽne od questĂłw: deactivate={toDeactivate?.Length ?? 0}, activate={toActivate?.Length ?? 0}");
 
         
 
@@ -331,11 +373,11 @@ public class GameStateManager : MonoBehaviour
 
     
 
-    // 🔥 SPRAWDZENIE I ZASTOSOWANIE WARUNKÓW QUESTÓW
+    // đź”Ą SPRAWDZENIE I ZASTOSOWANIE WARUNKĂ“W QUESTĂ“W
 
     /// <summary>
 
-    /// Deaktywuje/aktywuje obiekty na podstawie postępu questów
+    /// Deaktywuje/aktywuje obiekty na podstawie postÄ™pu questĂłw
 
     /// </summary>
 
@@ -375,7 +417,7 @@ public class GameStateManager : MonoBehaviour
 
             bool questsCompleted = czyZnaPlan && liczbaSwiec >= 3;
             
-            // objectsToDeactivate - WYŁĄCZONE
+            // objectsToDeactivate - WYĹÄ„CZONE
             if (questDependentObjectsToDeactivate != null)
             {
                 foreach (var obj in questDependentObjectsToDeactivate)
@@ -383,12 +425,12 @@ public class GameStateManager : MonoBehaviour
                     if (obj != null)
                     {
                         obj.SetActive(false);
-                        Log($"[GSM] ❌ SetActive(false): {obj.name}");
+                        Log($"[GSM] âťŚ SetActive(false): {obj.name}");
                     }
                 }
             }
             
-            // objectsToActivate - WŁĄCZONE
+            // objectsToActivate - WĹÄ„CZONE
             if (questDependentObjectsToActivate != null)
             {
                 foreach (var obj in questDependentObjectsToActivate)
@@ -396,7 +438,7 @@ public class GameStateManager : MonoBehaviour
                     if (obj != null)
                     {
                         obj.SetActive(true);
-                        Log($"[GSM] ✅ SetActive(true): {obj.name}");
+                        Log($"[GSM] âś… SetActive(true): {obj.name}");
                     }
                 }
             }
@@ -407,7 +449,7 @@ public class GameStateManager : MonoBehaviour
 
         {
 
-            Debug.LogWarning($"[GSM] Błąd w ApplyQuestRequirements: {ex.Message}");
+            Debug.LogWarning($"[GSM] BĹ‚Ä…d w ApplyQuestRequirements: {ex.Message}");
 
         }
 
@@ -415,7 +457,7 @@ public class GameStateManager : MonoBehaviour
 
     
 
-    // 🔥 ZASTOSOWANIE STANU WYGRANEJ W MINIGRE
+    // đź”Ą ZASTOSOWANIE STANU WYGRANEJ W MINIGRE
 
     /// <summary>
 
@@ -427,11 +469,11 @@ public class GameStateManager : MonoBehaviour
 
     {
 
-        Log("═══════════════════════════════════════════════════════");
+        Log("â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•");
 
-        Log("[GSM] 🔥 APPLY WIN STATE - Aktywuję/Dezaktywuję obiekty");
+        Log("[GSM] đź”Ą APPLY WIN STATE - AktywujÄ™/DezaktywujÄ™ obiekty");
 
-        Log("═══════════════════════════════════════════════════════");
+        Log("â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•");
 
         
 
@@ -455,7 +497,7 @@ public class GameStateManager : MonoBehaviour
 
                         statefulObj.enabled = false;
 
-                    Log($"[GSM] ❌ Deaktywowano (win): {obj.name}");
+                    Log($"[GSM] âťŚ Deaktywowano (win): {obj.name}");
 
                 }
 
@@ -479,7 +521,7 @@ public class GameStateManager : MonoBehaviour
 
                     obj.SetActive(true);
 
-                    Log($"[GSM] ✅ AKTYWUJĘ (win): {obj.name}");
+                    Log($"[GSM] âś… AKTYWUJÄ (win): {obj.name}");
 
                 }
 
@@ -489,11 +531,11 @@ public class GameStateManager : MonoBehaviour
 
         
 
-        // Resetuj flagę
+        // Resetuj flagÄ™
 
         playerWonPapierKamienNozyce = false;
 
-        Log("[GSM] 🔄 Resetuję playerWonPapierKamienNozyce na false");
+        Log("[GSM] đź”„ ResetujÄ™ playerWonPapierKamienNozyce na false");
 
     }
 
