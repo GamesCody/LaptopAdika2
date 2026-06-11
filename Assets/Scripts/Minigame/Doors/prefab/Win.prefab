@@ -47,6 +47,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WinTrigger
   playerTag: Player
+  doorID: BreakableDoor_1
+  returnSceneName: Game
+  resolvedDoorState: 1
+  additionalDoorIDs: []
 --- !u!212 &7378523918053675061
 SpriteRenderer:
   m_ObjectHideFlags: 0
