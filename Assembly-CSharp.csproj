@@ -150,6 +150,7 @@
     <Compile Include="Assets\Scripts\Minigame\Doors\Pushable.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark03.cs" />
     <Compile Include="Assets\Scripts\Interaction\PlayerInventory.cs" />
+    <Compile Include="Assets\Scripts\Interaction\CoffeAutomat.cs" />
     <Compile Include="Assets\Scripts\Interaction\DoorController.cs" />
     <Compile Include="Assets\Scripts\FanGames\PlayerController.cs" />
     <Compile Include="Assets\Scripts\Menu\Menu.cs" />
