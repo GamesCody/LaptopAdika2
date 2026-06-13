@@ -2,91 +2,102 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    // --- ZMIENNE RUCHU I STRZELANIA ---
+    [Header("Ruch i strzelanie")]
     public float moveSpeed = 5f;
     public GameObject projectilePrefab;
-    
-    // --- ZMIENNE ŻYCIA ---
+
+    [Header("Widocznosc gracza")]
+    [SerializeField] private Vector2 startPosition = new Vector2(-3.5f, -2f);
+    [SerializeField] private Vector2 minimumVisibleScale = new Vector2(0.09f, 0.09f);
+    [SerializeField] private int sortingOrder = 10;
+
+    [Header("Zycie")]
     public int lives = 3;
-
-    // Miejsce na Twoje 3 serduszka (podepniesz je w Inspektorze)
-    public GameObject[] heartIcons; 
-
-    public GameManager gameManager; 
+    public GameObject[] heartIcons;
+    public GameManager gameManager;
 
     private Rigidbody2D rb;
+    private SpriteRenderer spriteRenderer;
 
-    void Start()
+    private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        
-        // Na start upewniamy się, że wszystkie serca są widoczne
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        EnsureVisibleSetup();
         UpdateHeartsUI();
-        
-        Debug.Log("Start gry! Masz żyć: " + lives);
+
+        Debug.Log("Start gry! Masz zyc: " + lives);
     }
 
-    void Update()
+    private void Update()
     {
-        // 1. LATANIE
         float moveX = Input.GetAxisRaw("Horizontal");
         float moveY = Input.GetAxisRaw("Vertical");
-        
-        // Pamiętaj: na uczelni może być potrzebne samo .velocity zamiast .linearVelocity
-        rb.linearVelocity = new Vector2(moveX * moveSpeed, moveY * moveSpeed);
 
-        // 2. STRZELANIE
-        if (Input.GetMouseButtonDown(0))
-        {
+        if (rb != null)
+            rb.linearVelocity = new Vector2(moveX * moveSpeed, moveY * moveSpeed);
+
+        if (Input.GetMouseButtonDown(0) && projectilePrefab != null)
             Instantiate(projectilePrefab, transform.position, Quaternion.identity);
-        }
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Enemy"))
-        {
-            lives = lives - 1; 
-            Destroy(other.gameObject);
-            
-            // AKTUALIZACJA SERDUSZEK PO TRAFIENIU
-            UpdateHeartsUI();
-            
-            Debug.Log("Ała! Oberwałeś książką! Pozostałe życia: " + lives);
+        if (other == null || !other.CompareTag("Enemy"))
+            return;
 
-            if (lives <= 0)
-            {
-                Die();
-            }
-        }
+        lives -= 1;
+        Destroy(other.gameObject);
+        UpdateHeartsUI();
+
+        Debug.Log("Ala! Oberwales ksiazka! Pozostale zycia: " + lives);
+
+        if (lives <= 0)
+            Die();
     }
 
-    // Nowa funkcja, która zarządza widocznością serc
-    void UpdateHeartsUI()
+    private void EnsureVisibleSetup()
     {
+        Vector3 localScale = transform.localScale;
+        localScale.x = Mathf.Max(localScale.x, minimumVisibleScale.x);
+        localScale.y = Mathf.Max(localScale.y, minimumVisibleScale.y);
+        localScale.z = 1f;
+        transform.localScale = localScale;
+
+        transform.position = new Vector3(startPosition.x, startPosition.y, 0f);
+
+        if (spriteRenderer == null)
+            return;
+
+        spriteRenderer.enabled = true;
+        spriteRenderer.sortingOrder = sortingOrder;
+
+        Color color = spriteRenderer.color;
+        color.a = 1f;
+        spriteRenderer.color = color;
+    }
+
+    private void UpdateHeartsUI()
+    {
+        if (heartIcons == null)
+            return;
+
         for (int i = 0; i < heartIcons.Length; i++)
         {
-            // Jeśli numer serca (np. 0, 1, 2) jest mniejszy niż liczba żyć, to je pokazujemy
-            if (i < lives)
-            {
-                heartIcons[i].SetActive(true);
-            }
-            else
-            {
-                // W przeciwnym razie serce znika z ekranu
-                heartIcons[i].SetActive(false);
-            }
+            if (heartIcons[i] == null)
+                continue;
+
+            heartIcons[i].SetActive(i < lives);
         }
     }
 
-    void Die()
+    private void Die()
     {
-        Debug.Log("GAME OVER - Student nie zdał egzaminu!");
+        Debug.Log("GAME OVER - Student nie zdal egzaminu!");
 
         if (gameManager != null)
-        {
-            gameManager.GameOver(); // Włącza ekran Game Over
-        }
+            gameManager.GameOver();
 
         gameObject.SetActive(false);
     }
