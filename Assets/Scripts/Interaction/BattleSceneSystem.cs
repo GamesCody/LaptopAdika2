@@ -4,10 +4,22 @@ using UnityEngine.SceneManagement;
 
 public class BattleSceneSystem : MonoBehaviour
 {
+    private const int BattleSceneWinReward = 50;
+    private const int BattleScene2WinReward = 900;
     private const string DanielObjectName = "Daniel";
     private const string DanielBattle2TargetName = "DanielSpaun2";
     private const string KarolObjectName = "Karol";
     private const string KarolBattle2TargetName = "KarolSpaun2";
+    private const string DemonGptObjectName = "demonGPT";
+    private const string PentagramObjectName = "pentagram";
+    private static readonly string[] LitCandleObjectNames =
+    {
+        "Swieca1Lit",
+        "Swieca2Lit",
+        "Swieca3Lit",
+        "Swieca4Lit",
+        "Swieca5Lit"
+    };
 
     private static BattleSceneSystem instance;
 
@@ -107,6 +119,9 @@ public class BattleSceneSystem : MonoBehaviour
         if (playerWon)
         {
             InkVariableTransfer.WriteVariableBool(QuestVariables.PROFESOR_NPC_ID, QuestVariables.PROFESOR_BATTLE_WON, true);
+            CoffeAutomat.AddMoney(completedBattleSceneName == QuestVariables.SCENE_RITUAL_FIGHT
+                ? BattleScene2WinReward
+                : BattleSceneWinReward);
 
             if (completedBattleSceneName == QuestVariables.SCENE_RITUAL_FIGHT)
                 InkVariableTransfer.WriteGlobalVariableBool(QuestVariables.DANIEL_KAROL_BATTLE2_WON, true);
@@ -139,8 +154,17 @@ public class BattleSceneSystem : MonoBehaviour
     {
         yield return null;
 
+        HideBattle2RitualObjects();
         MoveNpcToTarget(DanielObjectName, DanielBattle2TargetName);
         MoveNpcToTarget(KarolObjectName, KarolBattle2TargetName);
+    }
+
+    private static void HideBattle2RitualObjects()
+    {
+        SetSceneObjectActiveByName(DemonGptObjectName, false);
+        SetSceneObjectActiveByName(PentagramObjectName, false);
+        for (int i = 0; i < LitCandleObjectNames.Length; i++)
+            SetSceneObjectActiveByName(LitCandleObjectNames[i], false);
     }
 
     private static void MoveNpcToTarget(string npcObjectName, string targetObjectName)
@@ -183,6 +207,30 @@ public class BattleSceneSystem : MonoBehaviour
         }
 
         return null;
+    }
+
+    private static void SetSceneObjectActiveByName(string objectName, bool isActive)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+            return;
+
+        Transform target = FindSceneTransformByName(objectName);
+        if (target == null)
+            return;
+
+        SetObjectActive(target.gameObject, isActive);
+    }
+
+    private static void SetObjectActive(GameObject targetObject, bool isActive)
+    {
+        if (targetObject == null)
+            return;
+
+        StatefulObject stateful = targetObject.GetComponent<StatefulObject>();
+        if (stateful != null && GameStateManager.Instance != null)
+            GameStateManager.Instance.SetState(stateful.ID, isActive);
+
+        targetObject.SetActive(isActive);
     }
 
     private IEnumerator RestartCurrentBattleSceneCoroutine()
