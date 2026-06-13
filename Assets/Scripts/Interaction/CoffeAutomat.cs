@@ -26,17 +26,22 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         public int price = 12;
         public Sprite productSprite;
         public GameObject spawnedProductPrefab;
+        public AudioClip purchaseSound;
         public StatType affectedStat = StatType.Speed;
         public float statValue = 1f;
     }
 
     private class ProductSlotUI
     {
+        public Image backgroundImage;
+        public Image purchaseFillImage;
         public Image productImage;
         public TextMeshProUGUI productNameText;
         public TextMeshProUGUI productDescriptionText;
         public TextMeshProUGUI priceText;
         public Button buyButton;
+        public Coroutine purchaseAnimationCoroutine;
+        public bool isPurchaseLocked;
     }
 
     private class SessionStatsRuntimeBridge : MonoBehaviour
@@ -99,11 +104,24 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
     [SerializeField] private int playerHealthStat = 5;
     [SerializeField] private float playerCooldownStat = 0.5f;
 
+    [Header("Pieniadze")]
+    [SerializeField] private Sprite coinSprite;
+    [SerializeField] private int playerMoney = 100;
+
     [Header("Opcjonalne Referencje UI")]
     [SerializeField] private Canvas existingCanvas;
     [SerializeField] private Button closeButton;
     [SerializeField] private TextMeshProUGUI feedbackText;
     [SerializeField] private TextMeshProUGUI statsText;
+    [SerializeField] private Image coinImage;
+    [SerializeField] private TextMeshProUGUI moneyText;
+    [SerializeField] private TextMeshProUGUI moneyChangeText;
+    [SerializeField] private AudioSource purchaseAudioSource;
+    [SerializeField] private TMP_FontAsset statsFont;
+    [SerializeField] private Color rowNormalColor = new Color(1f, 1f, 1f, 0f);
+    [SerializeField] private Color rowHoverColor = new Color(0.82f, 1f, 0.82f, 0.5f);
+    [SerializeField] private Color rowPurchaseFillColor = new Color(0.2f, 0.6f, 0.2f, 0.75f);
+    [SerializeField] private float purchaseFillDuration = 0.45f;
 
     private readonly ProductSlotUI[] productSlots = new ProductSlotUI[3];
     private GameObject runtimeCanvasObject;
@@ -114,6 +132,7 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
     private CursorLockMode previousCursorLockState;
     private bool isPanelOpen;
     private float feedbackHideTime = -1f;
+    private float moneyChangeHideTime = -1f;
 
     private static bool sessionStatsInitialized;
     private static float sessionSpeedStat;
@@ -122,6 +141,9 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
     private static float baseSpeedStat;
     private static int baseHealthStat;
     private static float baseCooldownStat;
+    private static float baseBlinkDurationStat;
+    private static int sessionMoney;
+    private static bool sessionMoneyInitialized;
     private static SessionStatsRuntimeBridge runtimeBridge;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -134,6 +156,9 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         baseSpeedStat = 0f;
         baseHealthStat = 0;
         baseCooldownStat = 0f;
+        baseBlinkDurationStat = 0f;
+        sessionMoney = 0;
+        sessionMoneyInitialized = false;
         runtimeBridge = null;
     }
 
@@ -145,6 +170,7 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         EnsureProductArraySize();
         EnsureRuntimeBridge();
         InitializeSessionStats();
+        InitializeMoney();
         ApplyStatsToPlayer();
         EnsureUIExists();
         HidePanel();
@@ -161,6 +187,12 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         {
             feedbackText.text = "";
             feedbackHideTime = -1f;
+        }
+
+        if (moneyChangeText != null && moneyChangeHideTime > 0f && Time.unscaledTime >= moneyChangeHideTime)
+        {
+            moneyChangeText.text = "";
+            moneyChangeHideTime = -1f;
         }
 
         if (!isPanelOpen || Keyboard.current == null)
@@ -201,7 +233,25 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         if (productIndex < 0 || productIndex >= products.Length || products[productIndex] == null)
             return;
 
+        ProductSlotUI slot = productSlots[productIndex];
+        if (slot != null && slot.isPurchaseLocked)
+            return;
+
         ProductData product = products[productIndex];
+        if (sessionMoney < product.price)
+        {
+            if (feedbackText != null)
+            {
+                feedbackText.text = $"Za malo pieniedzy na: {product.productName}";
+                feedbackHideTime = Time.unscaledTime + Mathf.Max(0f, feedbackVisibleSeconds);
+            }
+            return;
+        }
+
+        sessionMoney -= Mathf.Max(0, product.price);
+        playerMoney = sessionMoney;
+        ShowMoneyChange(product.price);
+
         PlayerInventory inventory = FindObjectOfType<PlayerInventory>();
         if (inventory != null)
         {
@@ -223,7 +273,11 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             Instantiate(product.spawnedProductPrefab, spawnPosition, spawnRotation);
         }
 
+        PlayPurchaseSound(product);
         ApplyProductStats(product);
+        PlayPurchaseRowAnimation(productIndex);
+        UpdateMoneyUI();
+        RefreshBuyButtonsState();
 
         if (feedbackText != null)
         {
@@ -274,6 +328,8 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         existingCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
         existingCanvas.sortingOrder = 200;
         runtimeCanvasObject.AddComponent<GraphicRaycaster>();
+        purchaseAudioSource = runtimeCanvasObject.AddComponent<AudioSource>();
+        purchaseAudioSource.playOnAwake = false;
 
         CanvasScaler scaler = runtimeCanvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -288,7 +344,7 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         panelRect.anchorMin = new Vector2(0.5f, 0.5f);
         panelRect.anchorMax = new Vector2(0.5f, 0.5f);
         panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(900f, 600f);
+        panelRect.sizeDelta = new Vector2(980f, 660f);
         panelRect.anchoredPosition = Vector2.zero;
 
         GameObject closeObject = CreateUIObject("CloseButton", panelRoot.transform);
@@ -306,29 +362,62 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         TextMeshProUGUI closeLabel = CreateText("X", closeObject.transform, 28, TextAlignmentOptions.Center);
         StretchToParent(closeLabel.rectTransform);
 
-        CreateProductSlot(0, new Vector2(0f, 170f));
+        GameObject coinObject = CreateUIObject("CoinImage", panelRoot.transform);
+        coinImage = coinObject.AddComponent<Image>();
+        coinImage.preserveAspect = true;
+        RectTransform coinRect = coinImage.rectTransform;
+        coinRect.anchorMin = new Vector2(1f, 1f);
+        coinRect.anchorMax = new Vector2(1f, 1f);
+        coinRect.pivot = new Vector2(1f, 1f);
+        coinRect.sizeDelta = new Vector2(38f, 38f);
+        coinRect.anchoredPosition = new Vector2(-150f, -20f);
+
+        moneyText = CreateText("", panelRoot.transform, 24, TextAlignmentOptions.MidlineRight);
+        RectTransform moneyRect = moneyText.rectTransform;
+        moneyRect.anchorMin = new Vector2(1f, 1f);
+        moneyRect.anchorMax = new Vector2(1f, 1f);
+        moneyRect.pivot = new Vector2(1f, 1f);
+        moneyRect.sizeDelta = new Vector2(100f, 38f);
+        moneyRect.anchoredPosition = new Vector2(-104f, -20f);
+        moneyText.fontStyle = FontStyles.Bold;
+
+        moneyChangeText = CreateText("", panelRoot.transform, 18, TextAlignmentOptions.TopRight);
+        RectTransform moneyChangeRect = moneyChangeText.rectTransform;
+        moneyChangeRect.anchorMin = new Vector2(1f, 1f);
+        moneyChangeRect.anchorMax = new Vector2(1f, 1f);
+        moneyChangeRect.pivot = new Vector2(1f, 1f);
+        moneyChangeRect.sizeDelta = new Vector2(100f, 24f);
+        moneyChangeRect.anchoredPosition = new Vector2(-104f, -54f);
+        moneyChangeText.color = new Color(0.82f, 0.15f, 0.15f, 1f);
+        moneyChangeText.fontStyle = FontStyles.Bold;
+
+        CreateProductSlot(0, new Vector2(0f, 200f));
         CreateProductSlot(1, new Vector2(0f, 0f));
-        CreateProductSlot(2, new Vector2(0f, -170f));
-        CreateSeparator(new Vector2(0f, 85f));
-        CreateSeparator(new Vector2(0f, -85f));
+        CreateProductSlot(2, new Vector2(0f, -200f));
+        CreateSeparator(new Vector2(0f, 100f));
+        CreateSeparator(new Vector2(0f, -100f));
 
         feedbackText = CreateText("", panelRoot.transform, 24, TextAlignmentOptions.Center);
         RectTransform feedbackRect = feedbackText.rectTransform;
         feedbackRect.anchorMin = new Vector2(0.5f, 0f);
         feedbackRect.anchorMax = new Vector2(0.5f, 0f);
         feedbackRect.pivot = new Vector2(0.5f, 0.5f);
-        feedbackRect.sizeDelta = new Vector2(620f, 42f);
-        feedbackRect.anchoredPosition = new Vector2(0f, 36f);
+        feedbackRect.sizeDelta = new Vector2(820f, 48f);
+        feedbackRect.anchoredPosition = new Vector2(0f, 54f);
         feedbackText.color = new Color(0.12f, 0.12f, 0.12f, 1f);
+        feedbackText.enableWordWrapping = true;
 
         statsText = CreateText("", panelRoot.transform, 22, TextAlignmentOptions.Center);
         RectTransform statsRect = statsText.rectTransform;
         statsRect.anchorMin = new Vector2(0.5f, 0f);
         statsRect.anchorMax = new Vector2(0.5f, 0f);
         statsRect.pivot = new Vector2(0.5f, 0.5f);
-        statsRect.sizeDelta = new Vector2(760f, 34f);
-        statsRect.anchoredPosition = new Vector2(0f, 70f);
+        statsRect.sizeDelta = new Vector2(860f, 40f);
+        statsRect.anchoredPosition = new Vector2(0f, 20f);
         statsText.color = new Color(0.18f, 0.18f, 0.18f, 1f);
+        statsText.fontStyle = FontStyles.Bold;
+        if (statsFont != null)
+            statsText.font = statsFont;
     }
 
     private void InitializeSessionStats()
@@ -351,6 +440,7 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             {
                 baseHealthStat = health.maxHealth;
                 baseCooldownStat = health.damageCooldown;
+                baseBlinkDurationStat = health.blinkDuration;
             }
         }
 
@@ -365,6 +455,9 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             if (baseCooldownStat <= 0f)
                 baseCooldownStat = playerCooldownStat;
 
+            if (baseBlinkDurationStat <= 0f)
+                baseBlinkDurationStat = baseCooldownStat;
+
             sessionSpeedStat = baseSpeedStat;
             sessionHealthStat = baseHealthStat;
             sessionCooldownStat = baseCooldownStat;
@@ -374,6 +467,17 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         playerSpeedStat = sessionSpeedStat;
         playerHealthStat = sessionHealthStat;
         playerCooldownStat = sessionCooldownStat;
+    }
+
+    private void InitializeMoney()
+    {
+        if (!sessionMoneyInitialized)
+        {
+            sessionMoney = Mathf.Max(0, playerMoney);
+            sessionMoneyInitialized = true;
+        }
+
+        playerMoney = sessionMoney;
     }
 
     private void ApplyStatsToPlayer()
@@ -413,6 +517,8 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             health.currentHealth = health.maxHealth;
 
         health.damageCooldown = Mathf.Max(0.05f, cooldownStat);
+        float cooldownDelta = cooldownStat - baseCooldownStat;
+        health.blinkDuration = Mathf.Max(0.05f, baseBlinkDurationStat + cooldownDelta);
 
         if (health.HealthText != null)
             health.HealthText.text = health.currentHealth.ToString();
@@ -439,6 +545,16 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         ApplyStatsToPlayer();
     }
 
+    private void PlayPurchaseSound(ProductData product)
+    {
+        if (product == null || product.purchaseSound == null)
+            return;
+
+        EnsurePurchaseAudioSourceExists();
+        if (purchaseAudioSource != null)
+            purchaseAudioSource.PlayOneShot(product.purchaseSound);
+    }
+
     private string GetStatEffectText(ProductData product)
     {
         if (product == null || product.affectedStat == ProductData.StatType.None || Mathf.Approximately(product.statValue, 0f))
@@ -459,7 +575,45 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         if (statsText == null)
             return;
 
-        statsText.text = $"Szybkosc: {playerSpeedStat:0.##}   Zycie: {playerHealthStat}   Niesmiertelnosc po trafieniu: {playerCooldownStat:0.##} s";
+        statsText.text = $"SZYBKOSC: {playerSpeedStat:0.##}   ZYCIE: {playerHealthStat}   NIESMIERTELNOSC: {playerCooldownStat:0.##} s";
+    }
+
+    private void UpdateMoneyUI()
+    {
+        if (coinImage != null)
+        {
+            coinImage.sprite = coinSprite;
+            coinImage.enabled = coinSprite != null;
+        }
+
+        if (moneyText != null)
+            moneyText.text = sessionMoney.ToString();
+    }
+
+    private void ShowMoneyChange(int amount)
+    {
+        if (moneyChangeText == null || amount <= 0)
+            return;
+
+        moneyChangeText.text = $"-{amount}";
+        moneyChangeHideTime = Time.unscaledTime + 1.1f;
+    }
+
+    private void RefreshBuyButtonsState()
+    {
+        for (int i = 0; i < productSlots.Length; i++)
+        {
+            ProductSlotUI slot = productSlots[i];
+            ProductData product = i < products.Length ? products[i] : null;
+            bool hasProduct = product != null && !string.IsNullOrWhiteSpace(product.productName);
+
+            if (slot?.buyButton == null)
+                continue;
+
+            slot.buyButton.interactable = hasProduct &&
+                                          !slot.isPurchaseLocked &&
+                                          sessionMoney >= product.price;
+        }
     }
 
     private static void EnsureRuntimeBridge()
@@ -477,6 +631,19 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         GameObject bridgeObject = new GameObject("CoffeeAutomatSessionStats");
         DontDestroyOnLoad(bridgeObject);
         runtimeBridge = bridgeObject.AddComponent<SessionStatsRuntimeBridge>();
+    }
+
+    private void EnsurePurchaseAudioSourceExists()
+    {
+        if (purchaseAudioSource != null)
+            return;
+
+        purchaseAudioSource = GetComponent<AudioSource>();
+        if (purchaseAudioSource != null)
+            return;
+
+        purchaseAudioSource = gameObject.AddComponent<AudioSource>();
+        purchaseAudioSource.playOnAwake = false;
     }
 
     public static void ApplySessionStatsToScene()
@@ -497,8 +664,23 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         slotRect.anchorMin = new Vector2(0.5f, 0.5f);
         slotRect.anchorMax = new Vector2(0.5f, 0.5f);
         slotRect.pivot = new Vector2(0.5f, 0.5f);
-        slotRect.sizeDelta = new Vector2(800f, 130f);
+        slotRect.sizeDelta = new Vector2(860f, 140f);
         slotRect.anchoredPosition = anchoredPosition;
+
+        slot.backgroundImage = slotRoot.AddComponent<Image>();
+        slot.backgroundImage.color = rowNormalColor;
+
+        GameObject fillObject = CreateUIObject("PurchaseFill", slotRoot.transform);
+        slot.purchaseFillImage = fillObject.AddComponent<Image>();
+        slot.purchaseFillImage.color = rowPurchaseFillColor;
+        RectTransform fillRect = slot.purchaseFillImage.rectTransform;
+        fillRect.anchorMin = new Vector2(0f, 0f);
+        fillRect.anchorMax = new Vector2(0f, 1f);
+        fillRect.pivot = new Vector2(0f, 0.5f);
+        fillRect.sizeDelta = new Vector2(0f, 0f);
+        fillRect.anchoredPosition = Vector2.zero;
+        slot.purchaseFillImage.raycastTarget = false;
+        AddRowHoverEvents(slotRoot, slot);
 
         GameObject imageObject = CreateUIObject("ProductImage", slotRoot.transform);
         slot.productImage = imageObject.AddComponent<Image>();
@@ -507,7 +689,7 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         imageRect.anchorMin = new Vector2(0f, 0.5f);
         imageRect.anchorMax = new Vector2(0f, 0.5f);
         imageRect.pivot = new Vector2(0f, 0.5f);
-        imageRect.sizeDelta = new Vector2(176f, 176f);
+        imageRect.sizeDelta = new Vector2(124f, 124f);
         imageRect.anchoredPosition = new Vector2(18f, 0f);
 
         slot.productNameText = CreateText("Produkt", slotRoot.transform, 24, TextAlignmentOptions.MidlineLeft);
@@ -553,6 +735,79 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         StretchToParent(buyLabel.rectTransform);
     }
 
+    private void AddRowHoverEvents(GameObject slotRoot, ProductSlotUI slot)
+    {
+        EventTrigger trigger = slotRoot.AddComponent<EventTrigger>();
+
+        EventTrigger.Entry pointerEnter = new EventTrigger.Entry
+        {
+            eventID = EventTriggerType.PointerEnter
+        };
+        pointerEnter.callback.AddListener(_ => SetRowHighlight(slot, true));
+        trigger.triggers.Add(pointerEnter);
+
+        EventTrigger.Entry pointerExit = new EventTrigger.Entry
+        {
+            eventID = EventTriggerType.PointerExit
+        };
+        pointerExit.callback.AddListener(_ => SetRowHighlight(slot, false));
+        trigger.triggers.Add(pointerExit);
+    }
+
+    private void SetRowHighlight(ProductSlotUI slot, bool isHovered)
+    {
+        if (slot?.backgroundImage == null)
+            return;
+
+        slot.backgroundImage.color = isHovered ? rowHoverColor : rowNormalColor;
+    }
+
+    private void PlayPurchaseRowAnimation(int productIndex)
+    {
+        if (productIndex < 0 || productIndex >= productSlots.Length)
+            return;
+
+        ProductSlotUI slot = productSlots[productIndex];
+        if (slot?.purchaseFillImage == null)
+            return;
+
+        if (slot.purchaseAnimationCoroutine != null)
+            StopCoroutine(slot.purchaseAnimationCoroutine);
+
+        slot.isPurchaseLocked = true;
+        if (slot.buyButton != null)
+            slot.buyButton.interactable = false;
+
+        slot.purchaseAnimationCoroutine = StartCoroutine(AnimatePurchaseRowFill(slot));
+    }
+
+    private System.Collections.IEnumerator AnimatePurchaseRowFill(ProductSlotUI slot)
+    {
+        RectTransform fillRect = slot.purchaseFillImage.rectTransform;
+        RectTransform slotRect = slot.backgroundImage.rectTransform;
+        float duration = Mathf.Max(0.05f, purchaseFillDuration);
+        float elapsed = 0f;
+        float width = slotRect.rect.width;
+
+        slot.purchaseFillImage.color = rowPurchaseFillColor;
+        fillRect.sizeDelta = new Vector2(0f, 0f);
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            fillRect.sizeDelta = new Vector2(width * t, 0f);
+            yield return null;
+        }
+
+        fillRect.sizeDelta = new Vector2(width, 0f);
+        yield return new WaitForSecondsRealtime(0.15f);
+        fillRect.sizeDelta = new Vector2(0f, 0f);
+        slot.isPurchaseLocked = false;
+        slot.purchaseAnimationCoroutine = null;
+        RefreshBuyButtonsState();
+    }
+
     private void CreateSeparator(Vector2 anchoredPosition)
     {
         GameObject separatorObject = CreateUIObject("Separator", panelRoot.transform);
@@ -595,7 +850,10 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
                 slot.priceText.text = hasProduct ? $"Cena: {product.price}" : "";
 
             if (slot.buyButton != null)
+            {
                 slot.buyButton.gameObject.SetActive(hasProduct);
+                slot.buyButton.interactable = hasProduct && !slot.isPurchaseLocked && sessionMoney >= product.price;
+            }
         }
 
         if (feedbackText != null)
@@ -604,7 +862,15 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             feedbackHideTime = -1f;
         }
 
+        if (moneyChangeText != null)
+        {
+            moneyChangeText.text = "";
+            moneyChangeHideTime = -1f;
+        }
+
         UpdateStatsText();
+        UpdateMoneyUI();
+        RefreshBuyButtonsState();
     }
 
     private void ShowPanel()
