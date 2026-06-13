@@ -369,16 +369,16 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         coinRect.anchorMin = new Vector2(1f, 1f);
         coinRect.anchorMax = new Vector2(1f, 1f);
         coinRect.pivot = new Vector2(1f, 1f);
-        coinRect.sizeDelta = new Vector2(38f, 38f);
-        coinRect.anchoredPosition = new Vector2(-150f, -20f);
+        coinRect.sizeDelta = new Vector2(64f, 64f);
+        coinRect.anchoredPosition = new Vector2(-164f, -14f);
 
-        moneyText = CreateText("", panelRoot.transform, 24, TextAlignmentOptions.MidlineRight);
+        moneyText = CreateText("", panelRoot.transform, 32, TextAlignmentOptions.MidlineRight);
         RectTransform moneyRect = moneyText.rectTransform;
         moneyRect.anchorMin = new Vector2(1f, 1f);
         moneyRect.anchorMax = new Vector2(1f, 1f);
         moneyRect.pivot = new Vector2(1f, 1f);
-        moneyRect.sizeDelta = new Vector2(100f, 38f);
-        moneyRect.anchoredPosition = new Vector2(-104f, -20f);
+        moneyRect.sizeDelta = new Vector2(120f, 44f);
+        moneyRect.anchoredPosition = new Vector2(-108f, -24f);
         moneyText.fontStyle = FontStyles.Bold;
 
         moneyChangeText = CreateText("", panelRoot.transform, 18, TextAlignmentOptions.TopRight);
@@ -386,8 +386,8 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         moneyChangeRect.anchorMin = new Vector2(1f, 1f);
         moneyChangeRect.anchorMax = new Vector2(1f, 1f);
         moneyChangeRect.pivot = new Vector2(1f, 1f);
-        moneyChangeRect.sizeDelta = new Vector2(100f, 24f);
-        moneyChangeRect.anchoredPosition = new Vector2(-104f, -54f);
+        moneyChangeRect.sizeDelta = new Vector2(120f, 24f);
+        moneyChangeRect.anchoredPosition = new Vector2(-108f, -62f);
         moneyChangeText.color = new Color(0.82f, 0.15f, 0.15f, 1f);
         moneyChangeText.fontStyle = FontStyles.Bold;
 
@@ -652,6 +652,23 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             return;
 
         ApplySessionStatsToSceneObjects(sessionSpeedStat, sessionHealthStat, sessionCooldownStat);
+    }
+
+    public static void AddMoney(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        sessionMoney += amount;
+        sessionMoneyInitialized = true;
+
+        CoffeAutomat automat = FindObjectOfType<CoffeAutomat>();
+        if (automat == null)
+            return;
+
+        automat.playerMoney = sessionMoney;
+        automat.UpdateMoneyUI();
+        automat.RefreshBuyButtonsState();
     }
 
     private void CreateProductSlot(int slotIndex, Vector2 anchoredPosition)
