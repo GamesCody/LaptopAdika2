@@ -126,6 +126,7 @@ public class InkDialogController : MonoBehaviour
     
     // 🔥 Flaga do śledzenia czy już robiliśmy reset dla tego NPC w tej sesji
     private static HashSet<string> _resetNPCsThisSession = new HashSet<string>();
+    private const int MaxNpcResetRange = 200;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticStateForPlayMode()
@@ -172,8 +173,8 @@ public class InkDialogController : MonoBehaviour
             // 2. Czyścimy konkretne ID tego obiektu
             PlayerPrefs.DeleteKey(PLAYER_PREFS_KEY);
 
-            // 3. 🔥 CZYŚCIMY WSZYSTKIE MOŻLIWE KLUCZE NPC (bo dialogId może się zmienić dynamicznie)
-            for (int i = 1; i <= 50; i++)
+            // 3. 🔥 CZYŚCIMY SZERSZY ZAKRES KLUCZY NPC (np. Grzegorz ma npc_99)
+            for (int i = 1; i <= MaxNpcResetRange; i++)
             {
                 PlayerPrefs.DeleteKey($"InkVariables_npc_{i}_v1");
             }
