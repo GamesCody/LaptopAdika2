@@ -54,6 +54,7 @@
     <Compile Include="Assets\TerminalMiniGame\scripts\InstructionManager.cs" />
     <Compile Include="Assets\Scripts\Q1\DanielRitualPlacementSpot.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\EnvMapAnimator.cs" />
+    <Compile Include="Assets\FallingObjectController.cs" />
     <Compile Include="Assets\Scripts\Interaction\DoorMinigameSceneSystem.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_TextSelector_A.cs" />
     <Compile Include="Assets\Scripts\Minigame\ButtonSceneChanger.cs" />
@@ -151,6 +152,7 @@
     <Compile Include="Assets\Scripts\Minigame\Doors\Pushable.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark03.cs" />
     <Compile Include="Assets\Scripts\Interaction\PlayerInventory.cs" />
+    <Compile Include="Assets\CrabMiniGamePlayerController.cs" />
     <Compile Include="Assets\Scripts\Interaction\CoffeAutomat.cs" />
     <Compile Include="Assets\Scripts\Interaction\DoorController.cs" />
     <Compile Include="Assets\Scripts\FanGames\PlayerController.cs" />
@@ -172,6 +174,7 @@
     <Compile Include="Assets\Scripts\Minigame\GP1.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\ObjectSpin.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TMP_PhoneNumberValidator.cs" />
+    <Compile Include="Assets\ObjectSpawner.cs" />
     <Compile Include="Assets\Scripts\FanGames\MenuManager.cs" />
     <Compile Include="Assets\Scripts\Interaction\PlayerInteraction.cs" />
     <Compile Include="Assets\Scripts\Minigame\Projectile.cs" />
@@ -184,6 +187,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TextMeshProFloatingText.cs" />
     <Compile Include="Assets\Scripts\Decyzje\QuestVariables.cs" />
     <Compile Include="Assets\Scripts\Interaction\DialogUIBlocker.cs" />
+    <Compile Include="Assets\GameController.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />
