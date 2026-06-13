@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class CoffeAutomat : MonoBehaviour, IInteractable
@@ -10,20 +11,61 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
     [System.Serializable]
     private class ProductData
     {
+        public enum StatType
+        {
+            None,
+            Speed,
+            Health,
+            Cooldown
+        }
+
         [Header("Produkt")]
         public string productName = "Kawa";
+        public string productDescription = "+1 szybkosc";
         public string inventoryItemName = "Kawa";
         public int price = 12;
         public Sprite productSprite;
         public GameObject spawnedProductPrefab;
+        public StatType affectedStat = StatType.Speed;
+        public float statValue = 1f;
     }
 
     private class ProductSlotUI
     {
         public Image productImage;
         public TextMeshProUGUI productNameText;
+        public TextMeshProUGUI productDescriptionText;
         public TextMeshProUGUI priceText;
         public Button buyButton;
+    }
+
+    private class SessionStatsRuntimeBridge : MonoBehaviour
+    {
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+        }
+
+        private void Start()
+        {
+            StartCoroutine(ApplyNextFrame());
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            StartCoroutine(ApplyNextFrame());
+        }
+
+        private System.Collections.IEnumerator ApplyNextFrame()
+        {
+            yield return null;
+            CoffeAutomat.ApplySessionStatsToScene();
+        }
     }
 
     [Header("Produkty")]
@@ -33,12 +75,14 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         new ProductData
         {
             productName = "Herbata",
+            productDescription = "+5 energii",
             inventoryItemName = "Herbata",
             price = 10
         },
         new ProductData
         {
             productName = "Kanapka",
+            productDescription = "+10 glodu",
             inventoryItemName = "Kanapka",
             price = 18
         }
@@ -50,10 +94,16 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
     [SerializeField] private Transform productSpawnPoint;
     [SerializeField] private float feedbackVisibleSeconds = 2f;
 
+    [Header("Statystyki Gracza")]
+    [SerializeField] private float playerSpeedStat = 5f;
+    [SerializeField] private int playerHealthStat = 5;
+    [SerializeField] private float playerCooldownStat = 0.5f;
+
     [Header("Opcjonalne Referencje UI")]
     [SerializeField] private Canvas existingCanvas;
     [SerializeField] private Button closeButton;
     [SerializeField] private TextMeshProUGUI feedbackText;
+    [SerializeField] private TextMeshProUGUI statsText;
 
     private readonly ProductSlotUI[] productSlots = new ProductSlotUI[3];
     private GameObject runtimeCanvasObject;
@@ -65,12 +115,37 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
     private bool isPanelOpen;
     private float feedbackHideTime = -1f;
 
+    private static bool sessionStatsInitialized;
+    private static float sessionSpeedStat;
+    private static int sessionHealthStat;
+    private static float sessionCooldownStat;
+    private static float baseSpeedStat;
+    private static int baseHealthStat;
+    private static float baseCooldownStat;
+    private static SessionStatsRuntimeBridge runtimeBridge;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSessionStats()
+    {
+        sessionStatsInitialized = false;
+        sessionSpeedStat = 0f;
+        sessionHealthStat = 0;
+        sessionCooldownStat = 0f;
+        baseSpeedStat = 0f;
+        baseHealthStat = 0;
+        baseCooldownStat = 0f;
+        runtimeBridge = null;
+    }
+
     private void Awake()
     {
         if (productSpawnPoint == null)
             productSpawnPoint = transform;
 
         EnsureProductArraySize();
+        EnsureRuntimeBridge();
+        InitializeSessionStats();
+        ApplyStatsToPlayer();
         EnsureUIExists();
         HidePanel();
     }
@@ -148,9 +223,11 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             Instantiate(product.spawnedProductPrefab, spawnPosition, spawnRotation);
         }
 
+        ApplyProductStats(product);
+
         if (feedbackText != null)
         {
-            feedbackText.text = $"Kupiono: {product.productName}";
+            feedbackText.text = $"Kupiono: {product.productName} ({GetStatEffectText(product)})";
             feedbackHideTime = Time.unscaledTime + Mathf.Max(0f, feedbackVisibleSeconds);
         }
     }
@@ -243,6 +320,171 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         feedbackRect.sizeDelta = new Vector2(620f, 42f);
         feedbackRect.anchoredPosition = new Vector2(0f, 36f);
         feedbackText.color = new Color(0.12f, 0.12f, 0.12f, 1f);
+
+        statsText = CreateText("", panelRoot.transform, 22, TextAlignmentOptions.Center);
+        RectTransform statsRect = statsText.rectTransform;
+        statsRect.anchorMin = new Vector2(0.5f, 0f);
+        statsRect.anchorMax = new Vector2(0.5f, 0f);
+        statsRect.pivot = new Vector2(0.5f, 0.5f);
+        statsRect.sizeDelta = new Vector2(760f, 34f);
+        statsRect.anchoredPosition = new Vector2(0f, 70f);
+        statsText.color = new Color(0.18f, 0.18f, 0.18f, 1f);
+    }
+
+    private void InitializeSessionStats()
+    {
+        PlayerMovement movement = FindObjectOfType<PlayerMovement>();
+        BattlePlayer battlePlayer = FindObjectOfType<BattlePlayer>();
+        PlayerHealth health = FindObjectOfType<PlayerHealth>();
+
+        if (movement == null && battlePlayer == null && health == null)
+            return;
+
+        if (movement != null && !sessionStatsInitialized)
+            baseSpeedStat = movement.speed;
+        else if (battlePlayer != null && !sessionStatsInitialized)
+            baseSpeedStat = battlePlayer.moveSpeed;
+
+        if (health != null)
+        {
+            if (!sessionStatsInitialized)
+            {
+                baseHealthStat = health.maxHealth;
+                baseCooldownStat = health.damageCooldown;
+            }
+        }
+
+        if (!sessionStatsInitialized)
+        {
+            if (Mathf.Approximately(baseSpeedStat, 0f))
+                baseSpeedStat = playerSpeedStat;
+
+            if (baseHealthStat <= 0)
+                baseHealthStat = playerHealthStat;
+
+            if (baseCooldownStat <= 0f)
+                baseCooldownStat = playerCooldownStat;
+
+            sessionSpeedStat = baseSpeedStat;
+            sessionHealthStat = baseHealthStat;
+            sessionCooldownStat = baseCooldownStat;
+            sessionStatsInitialized = true;
+        }
+
+        playerSpeedStat = sessionSpeedStat;
+        playerHealthStat = sessionHealthStat;
+        playerCooldownStat = sessionCooldownStat;
+    }
+
+    private void ApplyStatsToPlayer()
+    {
+        ApplySessionStatsToSceneObjects(playerSpeedStat, playerHealthStat, playerCooldownStat);
+        UpdateStatsText();
+    }
+
+    private static void ApplySessionStatsToSceneObjects(float speedStat, int healthStat, float cooldownStat)
+    {
+        PlayerMovement[] movements = FindObjectsOfType<PlayerMovement>(true);
+        for (int i = 0; i < movements.Length; i++)
+            movements[i].speed = speedStat;
+
+        BattlePlayer[] battlePlayers = FindObjectsOfType<BattlePlayer>(true);
+        for (int i = 0; i < battlePlayers.Length; i++)
+            battlePlayers[i].moveSpeed = speedStat;
+
+        PlayerHealth[] healthComponents = FindObjectsOfType<PlayerHealth>(true);
+        for (int i = 0; i < healthComponents.Length; i++)
+            ApplyStatsToHealthComponent(healthComponents[i], healthStat, cooldownStat);
+    }
+
+    private static void ApplyStatsToHealthComponent(PlayerHealth health, int healthStat, float cooldownStat)
+    {
+        if (health == null)
+            return;
+
+        int previousMaxHealth = Mathf.Max(1, health.maxHealth);
+        int targetMaxHealth = Mathf.Max(1, healthStat);
+        int gainedHealth = Mathf.Max(0, targetMaxHealth - previousMaxHealth);
+
+        health.maxHealth = targetMaxHealth;
+        health.currentHealth = Mathf.Clamp(health.currentHealth + gainedHealth, 0, health.maxHealth);
+
+        if (health.currentHealth <= 0)
+            health.currentHealth = health.maxHealth;
+
+        health.damageCooldown = Mathf.Max(0.05f, cooldownStat);
+
+        if (health.HealthText != null)
+            health.HealthText.text = health.currentHealth.ToString();
+    }
+
+    private void ApplyProductStats(ProductData product)
+    {
+        switch (product.affectedStat)
+        {
+            case ProductData.StatType.Speed:
+                playerSpeedStat += product.statValue;
+                break;
+            case ProductData.StatType.Health:
+                playerHealthStat = Mathf.Max(1, playerHealthStat + Mathf.RoundToInt(product.statValue));
+                break;
+            case ProductData.StatType.Cooldown:
+                playerCooldownStat = Mathf.Max(0.05f, playerCooldownStat + product.statValue);
+                break;
+        }
+
+        sessionSpeedStat = playerSpeedStat;
+        sessionHealthStat = playerHealthStat;
+        sessionCooldownStat = playerCooldownStat;
+        ApplyStatsToPlayer();
+    }
+
+    private string GetStatEffectText(ProductData product)
+    {
+        if (product == null || product.affectedStat == ProductData.StatType.None || Mathf.Approximately(product.statValue, 0f))
+            return "brak bonusu";
+
+        string sign = product.statValue > 0f ? "+" : "";
+        return product.affectedStat switch
+        {
+            ProductData.StatType.Speed => $"{sign}{product.statValue} szybkosci",
+            ProductData.StatType.Health => $"{sign}{Mathf.RoundToInt(product.statValue)} zycia",
+            ProductData.StatType.Cooldown => $"{sign}{product.statValue} s niesmiertelnosci po trafieniu",
+            _ => "brak bonusu"
+        };
+    }
+
+    private void UpdateStatsText()
+    {
+        if (statsText == null)
+            return;
+
+        statsText.text = $"Szybkosc: {playerSpeedStat:0.##}   Zycie: {playerHealthStat}   Niesmiertelnosc po trafieniu: {playerCooldownStat:0.##} s";
+    }
+
+    private static void EnsureRuntimeBridge()
+    {
+        if (runtimeBridge != null)
+            return;
+
+        SessionStatsRuntimeBridge existingBridge = FindObjectOfType<SessionStatsRuntimeBridge>();
+        if (existingBridge != null)
+        {
+            runtimeBridge = existingBridge;
+            return;
+        }
+
+        GameObject bridgeObject = new GameObject("CoffeeAutomatSessionStats");
+        DontDestroyOnLoad(bridgeObject);
+        runtimeBridge = bridgeObject.AddComponent<SessionStatsRuntimeBridge>();
+    }
+
+    public static void ApplySessionStatsToScene()
+    {
+        if (!sessionStatsInitialized)
+            return;
+
+        ApplySessionStatsToSceneObjects(sessionSpeedStat, sessionHealthStat, sessionCooldownStat);
     }
 
     private void CreateProductSlot(int slotIndex, Vector2 anchoredPosition)
@@ -272,10 +514,20 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         RectTransform nameRect = slot.productNameText.rectTransform;
         nameRect.anchorMin = new Vector2(0f, 0.5f);
         nameRect.anchorMax = new Vector2(0f, 0.5f);
-        nameRect.pivot = new Vector2(0f, 0.5f);
-        nameRect.sizeDelta = new Vector2(240f, 40f);
-        nameRect.anchoredPosition = new Vector2(220f, 0f);
+        nameRect.pivot = new Vector2(0f, 1f);
+        nameRect.sizeDelta = new Vector2(240f, 32f);
+        nameRect.anchoredPosition = new Vector2(220f, 24f);
         slot.productNameText.enableWordWrapping = false;
+
+        slot.productDescriptionText = CreateText("Opis", slotRoot.transform, 19, TextAlignmentOptions.MidlineLeft);
+        RectTransform descriptionRect = slot.productDescriptionText.rectTransform;
+        descriptionRect.anchorMin = new Vector2(0f, 0.5f);
+        descriptionRect.anchorMax = new Vector2(0f, 0.5f);
+        descriptionRect.pivot = new Vector2(0f, 0f);
+        descriptionRect.sizeDelta = new Vector2(240f, 28f);
+        descriptionRect.anchoredPosition = new Vector2(220f, -24f);
+        slot.productDescriptionText.color = new Color(0.22f, 0.22f, 0.22f, 1f);
+        slot.productDescriptionText.enableWordWrapping = false;
 
         slot.priceText = CreateText("Cena: 0", slotRoot.transform, 24, TextAlignmentOptions.MidlineLeft);
         RectTransform priceRect = slot.priceText.rectTransform;
@@ -336,6 +588,9 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             if (slot.productNameText != null)
                 slot.productNameText.text = hasProduct ? product.productName : "Brak produktu";
 
+            if (slot.productDescriptionText != null)
+                slot.productDescriptionText.text = hasProduct ? product.productDescription : "";
+
             if (slot.priceText != null)
                 slot.priceText.text = hasProduct ? $"Cena: {product.price}" : "";
 
@@ -348,6 +603,8 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
             feedbackText.text = "";
             feedbackHideTime = -1f;
         }
+
+        UpdateStatsText();
     }
 
     private void ShowPanel()
