@@ -91,6 +91,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexShakeB.cs" />
     <Compile Include="Assets\Scripts\Q1\pentagra.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\PlayerMovement2.cs" />
+    <Compile Include="Assets\Scripts\Q1\PainKillerUltimate.cs" />
     <Compile Include="Assets\Scripts\Minigame\Pingu2.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\WinTrigger.cs" />
     <Compile Include="Assets\Scripts\Q1\CandleCollector.cs" />
@@ -159,6 +160,7 @@
     <Compile Include="Assets\Scripts\Dialog\CharacterActionVariableTrigger.cs" />
     <Compile Include="Assets\Ink\Demos\Basic Demo\Scripts\BasicInkExample.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\GridMover.cs" />
+    <Compile Include="Assets\Scripts\Interaction\AutomatGra.cs" />
     <Compile Include="Assets\Scripts\Decyzje\BossFight.cs" />
     <Compile Include="Assets\Scripts\Decyzje\MaciekVariable.cs" />
     <Compile Include="Assets\Scripts\Minigame\DzialkoLaseroweSpawner.cs" />

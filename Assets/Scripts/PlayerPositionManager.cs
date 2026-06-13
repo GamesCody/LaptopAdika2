@@ -1,9 +1,12 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class PlayerPositionManager : MonoBehaviour
 {
     public static PlayerPositionManager Instance;
+
     [SerializeField] private bool verboseLogging = false;
 
     public Vector3 savedPosition;
@@ -25,8 +28,6 @@ public class PlayerPositionManager : MonoBehaviour
         public Quaternion rotation;
     }
 
-    private System.Collections.Generic.Dictionary<string, NPCState> npcStates = new System.Collections.Generic.Dictionary<string, NPCState>();
-
     [System.Serializable]
     public class ObjectState
     {
@@ -35,25 +36,19 @@ public class PlayerPositionManager : MonoBehaviour
         public bool isActive;
     }
 
-    private System.Collections.Generic.Dictionary<string, ObjectState> objectStates = new System.Collections.Generic.Dictionary<string, ObjectState>();
-
-    // 🔥 LISTA OBIEKTÓW DO AUTOMATYCZNEGO ŚLEDZENIA
     [System.Serializable]
     public class TrackedObject
     {
-        public string objectID;      // Unikatowy identyfikator
-        public string gameObjectName; // 🔥 NAZWA obiektu zamiast referencji
+        public string objectID;
+        public string gameObjectName;
     }
 
-    [SerializeField] private System.Collections.Generic.List<TrackedObject> trackedObjects = new System.Collections.Generic.List<TrackedObject>();
+    private readonly Dictionary<string, NPCState> npcStates = new Dictionary<string, NPCState>();
+    private readonly Dictionary<string, ObjectState> objectStates = new Dictionary<string, ObjectState>();
 
-    private void Log(string message)
-    {
-        if (verboseLogging)
-            Debug.Log(message);
-    }
+    [SerializeField] private List<TrackedObject> trackedObjects = new List<TrackedObject>();
 
-    void Awake()
+    private void Awake()
     {
         if (Instance == null)
         {
@@ -63,13 +58,14 @@ public class PlayerPositionManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+            return;
         }
 
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.sceneUnloaded += OnSceneUnloaded;
     }
 
-    void OnDestroy()
+    private void OnDestroy()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
@@ -77,221 +73,190 @@ public class PlayerPositionManager : MonoBehaviour
 
     public void SavePlayerTransform(Transform playerTransform, Transform cameraTransform = null)
     {
+        if (playerTransform == null)
+            return;
+
         savedPosition = playerTransform.position;
         savedRotation = playerTransform.rotation;
         savedCameraLocalRotation = cameraTransform != null ? cameraTransform.localRotation : Quaternion.identity;
         hasSavedTransform = true;
 
-        Log($"[PlayerPositionManager] Zapisano: pos={savedPosition}, rot={savedRotation.eulerAngles}, camRot={savedCameraLocalRotation.eulerAngles}");
+        Log($"[PlayerPositionManager] Zapisano gracza: {savedPosition}");
     }
 
-    /// <summary>
-    /// Szybka metoda do zapisu pozycji gracza - szuka gracza po tagu i zapisuje jego pozycję
-    /// </summary>
     public void SavePlayerPositionNow()
     {
         GameObject player = GameObject.FindWithTag("Player");
-        if (player != null)
-        {
-            Transform playerTransform = player.transform;
-            Transform cameraTransform = playerTransform.Find("Camera") ?? 
-                                       playerTransform.Find("FirstPersonCamera") ?? 
-                                       playerTransform.Find("Head") ?? 
-                                       playerTransform.Find("CameraHolder");
-            
-            SavePlayerTransform(playerTransform, cameraTransform);
-            Log($"[PlayerPositionManager] Zapisano aktualną pozycję gracza");
-        }
-        else
+        if (player == null)
         {
             Debug.LogWarning("[PlayerPositionManager] Nie znaleziono gracza z tagiem 'Player'");
+            return;
         }
+
+        Transform playerTransform = player.transform;
+        Transform cameraTransform = FindPlayerCameraTransform(playerTransform);
+        SavePlayerTransform(playerTransform, cameraTransform);
     }
 
     public void SaveNPCTransform(string npcID, Transform npcTransform)
     {
-        npcStates[npcID] = new NPCState { position = npcTransform.position, rotation = npcTransform.rotation };
-        Log($"[PlayerPositionManager] Zapisano NPC {npcID}: pos={npcTransform.position}, rot={npcTransform.rotation.eulerAngles}");
+        if (string.IsNullOrWhiteSpace(npcID) || npcTransform == null)
+            return;
+
+        npcStates[npcID] = new NPCState
+        {
+            position = npcTransform.position,
+            rotation = npcTransform.rotation
+        };
     }
 
     public void RestoreNPCTransform(string npcID, Transform npcTransform)
     {
-        if (npcStates.ContainsKey(npcID))
-        {
-            var state = npcStates[npcID];
-            npcTransform.position = state.position;
-            npcTransform.rotation = state.rotation;
-            Log($"[PlayerPositionManager] Przywrócono NPC {npcID}: pos={state.position}, rot={state.rotation.eulerAngles}");
-        }
+        if (string.IsNullOrWhiteSpace(npcID) || npcTransform == null)
+            return;
+
+        if (!npcStates.TryGetValue(npcID, out NPCState state))
+            return;
+
+        npcTransform.position = state.position;
+        npcTransform.rotation = state.rotation;
     }
 
-    // 🔥 ZAPISZ STAN OBIEKTU
     public void SaveObjectState(string objectID, GameObject obj)
     {
-        if (obj == null)
-        {
-            Debug.LogWarning($"[PlayerPositionManager] Próba zapisu obiektu {objectID}, ale obiekt jest null!");
+        if (string.IsNullOrWhiteSpace(objectID) || obj == null)
             return;
-        }
 
-        objectStates[objectID] = new ObjectState 
-        { 
-            position = obj.transform.position, 
+        objectStates[objectID] = new ObjectState
+        {
+            position = obj.transform.position,
             rotation = obj.transform.rotation,
             isActive = obj.activeSelf
         };
-        Log($"[PlayerPositionManager] Zapisano obiekt {objectID}: pos={obj.transform.position}, rot={obj.transform.rotation.eulerAngles}, active={obj.activeSelf}");
     }
 
-    // 🔥 PRZYWRÓĆ STAN OBIEKTU
     public void RestoreObjectState(string objectID, GameObject obj)
     {
-        if (obj == null)
-        {
-            Debug.LogWarning($"[PlayerPositionManager] Próba przywrócenia obiektu {objectID}, ale obiekt jest null!");
+        if (string.IsNullOrWhiteSpace(objectID) || obj == null)
             return;
-        }
 
-        if (objectStates.ContainsKey(objectID))
-        {
-            var state = objectStates[objectID];
-            obj.transform.position = state.position;
-            obj.transform.rotation = state.rotation;
-            obj.SetActive(state.isActive);
-            Log($"[PlayerPositionManager] Przywrócono obiekt {objectID}: pos={state.position}, rot={state.rotation.eulerAngles}, active={state.isActive}");
-        }
-        else
-        {
-            Debug.LogWarning($"[PlayerPositionManager] Nie znaleziono zapisu dla obiektu {objectID}");
-        }
+        if (!objectStates.TryGetValue(objectID, out ObjectState state))
+            return;
+
+        obj.transform.position = state.position;
+        obj.transform.rotation = state.rotation;
+        obj.SetActive(state.isActive);
     }
 
-    // 🔥 AUTOMATYCZNE ZAPISYWANIE OBIEKTÓW Z LISTY
     public void SaveAllTrackedObjects()
     {
         if (trackedObjects == null || trackedObjects.Count == 0)
-        {
-            Debug.LogWarning("[PlayerPositionManager] Brak obiektów do śledzenia na liście!");
             return;
-        }
 
-        foreach (var tracked in trackedObjects)
+        foreach (TrackedObject tracked in trackedObjects)
         {
-            // 🔥 Szukaj obiektu po nazwie w scenie
+            if (tracked == null || string.IsNullOrWhiteSpace(tracked.gameObjectName))
+                continue;
+
             GameObject obj = GameObject.Find(tracked.gameObjectName);
             if (obj != null)
-            {
                 SaveObjectState(tracked.objectID, obj);
-            }
-            else
-            {
-                Debug.LogWarning($"[PlayerPositionManager] Nie znaleziono obiektu o nazwie: {tracked.gameObjectName}");
-            }
         }
-        Log($"[PlayerPositionManager] Zapisano {trackedObjects.Count} obiektów ze śledzenia");
     }
 
-    // 🔥 AUTOMATYCZNE PRZYWRACANIE OBIEKTÓW Z LISTY
     public void RestoreAllTrackedObjects()
     {
         if (trackedObjects == null || trackedObjects.Count == 0)
-        {
-            Debug.LogWarning("[PlayerPositionManager] Brak obiektów do przywrócenia na liście!");
             return;
-        }
 
-        foreach (var tracked in trackedObjects)
+        foreach (TrackedObject tracked in trackedObjects)
         {
-            // 🔥 Szukaj obiektu po nazwie w scenie
+            if (tracked == null || string.IsNullOrWhiteSpace(tracked.gameObjectName))
+                continue;
+
             GameObject obj = GameObject.Find(tracked.gameObjectName);
             if (obj != null)
-            {
                 RestoreObjectState(tracked.objectID, obj);
-            }
-            else
-            {
-                Debug.LogWarning($"[PlayerPositionManager] Nie znaleziono obiektu do przywrócenia: {tracked.gameObjectName}");
-            }
         }
-        Log($"[PlayerPositionManager] Przywrócono {trackedObjects.Count} obiektów ze śledzenia");
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        Log($"[PlayerPositionManager] Załadowano scenę: {scene.name}");
-        
-        // Czekaj jedną klatkę aby obiekty się załadowały
+        Log($"[PlayerPositionManager] Zaladowano scene: {scene.name}");
+
+        // Nie ruszaj gracza przy addytywnie doladowanych minigrach.
+        if (mode == LoadSceneMode.Additive)
+            return;
+
         StartCoroutine(RestorePlayerTransformDelayed());
     }
 
     private void OnSceneUnloaded(Scene scene)
     {
-        Log($"[PlayerPositionManager] Rozładowuję scenę: {scene.name}");
-        
-        // Zapisz pozycję gracza przed zmianą sceny
+        Log($"[PlayerPositionManager] Rozladowano scene: {scene.name}");
+
+        // Podczas aktywnej minigry nie zapisuj pozycji po obiekcie z minisceny.
+        if (DoorMinigameSceneSystem.IsDoorMinigameSceneLoaded)
+            return;
+
         GameObject player = GameObject.FindWithTag("Player");
-        if (player != null)
-        {
-            Transform playerTransform = player.transform;
-            Transform cameraTransform = playerTransform.Find("Camera") ?? 
-                                       playerTransform.Find("FirstPersonCamera") ?? 
-                                       playerTransform.Find("Head") ?? 
-                                       playerTransform.Find("CameraHolder");
-            
-            SavePlayerTransform(playerTransform, cameraTransform);
-            Log($"[PlayerPositionManager] Zapisano pozycję gracza przed zmianą sceny");
-        }
-        else
+        if (player == null)
         {
             Debug.LogWarning("[PlayerPositionManager] Nie znaleziono gracza z tagiem 'Player'");
+            return;
         }
+
+        Transform playerTransform = player.transform;
+        Transform cameraTransform = FindPlayerCameraTransform(playerTransform);
+        SavePlayerTransform(playerTransform, cameraTransform);
     }
 
-    private System.Collections.IEnumerator RestorePlayerTransformDelayed()
+    private IEnumerator RestorePlayerTransformDelayed()
     {
-        // Czekaj jedną klatkę aby scena w pełni się załadowała
         yield return null;
-        
-        // Jeśli mamy zapisaną pozycję - przywróć ją
-        if (hasSavedTransform)
+
+        if (!hasSavedTransform)
+            yield break;
+
+        GameObject player = GameObject.FindWithTag("Player");
+        if (player == null)
         {
-            GameObject player = GameObject.FindWithTag("Player");
-            if (player != null)
-            {
-                Transform playerTransform = player.transform;
-                playerTransform.position = savedPosition;
-                playerTransform.rotation = savedRotation;
-                
-                // Przywróć rotację kamery jeśli znajdujemy kamerę dziecka
-                if (savedCameraLocalRotation != Quaternion.identity)
-                {
-                    Transform cameraTransform = playerTransform.Find("Camera") ?? 
-                                               playerTransform.Find("FirstPersonCamera") ?? 
-                                               playerTransform.Find("Head") ?? 
-                                               playerTransform.Find("CameraHolder");
-                    
-                    if (cameraTransform != null)
-                    {
-                        cameraTransform.localRotation = savedCameraLocalRotation;
-                    }
-                }
-                
-                Log($"[PlayerPositionManager] Przywrócono pozycję gracza: {savedPosition}, rotacja: {savedRotation.eulerAngles}");
-            }
-            else
-            {
-                Debug.LogWarning("[PlayerPositionManager] Nie znaleziono gracza do przywrócenia");
-            }
+            Debug.LogWarning("[PlayerPositionManager] Nie znaleziono gracza do przywrocenia");
+            yield break;
         }
+
+        Transform playerTransform = player.transform;
+        playerTransform.position = savedPosition;
+        playerTransform.rotation = savedRotation;
+
+        if (savedCameraLocalRotation == Quaternion.identity)
+            yield break;
+
+        Transform cameraTransform = FindPlayerCameraTransform(playerTransform);
+        if (cameraTransform != null)
+            cameraTransform.localRotation = savedCameraLocalRotation;
     }
 
-    private System.Collections.IEnumerator RestoreTrackedObjectsDelayed()
+    private IEnumerator RestoreTrackedObjectsDelayed()
     {
-        // 🔥 Czekaj 1 klatkę aby obiekty się załadowały
         yield return null;
-        
-        // 🔥 Przywróć wszystkie obiekty z listy
         RestoreAllTrackedObjects();
     }
-}
 
+    private static Transform FindPlayerCameraTransform(Transform playerTransform)
+    {
+        if (playerTransform == null)
+            return null;
+
+        return playerTransform.Find("Camera") ??
+               playerTransform.Find("FirstPersonCamera") ??
+               playerTransform.Find("Head") ??
+               playerTransform.Find("CameraHolder");
+    }
+
+    private void Log(string message)
+    {
+        if (verboseLogging)
+            Debug.Log(message);
+    }
+}

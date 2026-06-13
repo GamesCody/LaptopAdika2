@@ -30,14 +30,13 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.0073809125, y: 0.000008018056, z: 0.0010862191, w: 0.99997216}
   m_LocalPosition: {x: -2.12, y: 1.94, z: 8.7982e-10}
-  m_LocalScale: {x: 0.63071674, y: 0.5836438, z: 1}
+  m_LocalScale: {x: 0.6, y: 0.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0.846, y: 0.002, z: 0.124}
 --- !u!212 &243360793702793865
 SpriteRenderer:
-  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -83,7 +82,6 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
   m_Sprite: {fileID: 2353571312451627304, guid: 2b18cb6899138e44fa4bc9d9afdd8383, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -93,6 +91,7 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!50 &8186214149055711302
 Rigidbody2D:

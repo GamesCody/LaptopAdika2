@@ -35,6 +35,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/BattleScene2.unity
     guid: 6efb013fcf6460640afe8e1dc7924c94
+  - enabled: 1
+    path: Assets/Scenes/GameMini1.unity
+    guid: bec1f17d376a80849ae277f2470d6790
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

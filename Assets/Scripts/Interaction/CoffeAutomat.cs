@@ -671,6 +671,12 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         automat.RefreshBuyButtonsState();
     }
 
+    public static Sprite GetCoinSprite()
+    {
+        CoffeAutomat automat = FindObjectOfType<CoffeAutomat>(true);
+        return automat != null ? automat.coinSprite : null;
+    }
+
     private void CreateProductSlot(int slotIndex, Vector2 anchoredPosition)
     {
         ProductSlotUI slot = new ProductSlotUI();
