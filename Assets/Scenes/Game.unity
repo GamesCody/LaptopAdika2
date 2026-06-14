@@ -168385,8 +168385,8 @@ MonoBehaviour:
   patrolPointReachDistance: 0.4
   patrolWaitSeconds: 0.3
   playerTag: Player
-  detectionDistance: 1000
-  detectionAngle: 180
+  detectionDistance: 15
+  detectionAngle: 100
   eyeHeight: 1.5
   obstacleMask:
     serializedVersion: 2
