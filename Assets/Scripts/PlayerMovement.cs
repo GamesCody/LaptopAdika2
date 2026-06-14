@@ -49,6 +49,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     void ApplySavedTransform()
@@ -99,6 +100,14 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Mouse.current != null &&
+            Mouse.current.leftButton.wasPressedThisFrame &&
+            Cursor.lockState != CursorLockMode.Locked)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
         if (Keyboard.current != null)
         {
             float moveX = 0f;

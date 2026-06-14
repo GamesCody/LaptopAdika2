@@ -92,6 +92,7 @@
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\VertexShakeB.cs" />
     <Compile Include="Assets\Scripts\Q1\pentagra.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\PlayerMovement2.cs" />
+    <Compile Include="Assets\Scripts\NPC\Yuri.cs" />
     <Compile Include="Assets\Scripts\Q1\PainKillerUltimate.cs" />
     <Compile Include="Assets\Scripts\Minigame\Pingu2.cs" />
     <Compile Include="Assets\Scripts\Minigame\Doors\WinTrigger.cs" />
@@ -144,6 +145,7 @@
     <Compile Include="Assets\Scripts\GameStateManager.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\Benchmark01.cs" />
     <Compile Include="Assets\TextMesh Pro\Examples &amp; Extras\Scripts\TextMeshSpawner.cs" />
+    <Compile Include="Assets\Scripts\NPC\YuriShow.cs" />
     <Compile Include="Assets\Scripts\Minigame\DzialkoLaseroweShooter.cs" />
     <Compile Include="Assets\Scripts\Q1\SimplePulse.cs" />
     <Compile Include="Assets\Scripts\Q1\MaciekLaptopUltimateSystem.cs" />

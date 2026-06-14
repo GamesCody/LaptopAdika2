@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class BackgroundMusic : MonoBehaviour
 {
-    void Awake()
+    private void Awake()
     {
-        // Sprawia, że ten obiekt nie zostanie zniszczony podczas ładowania nowej sceny
-        DontDestroyOnLoad(gameObject);
+        if (transform.parent == null)
+            DontDestroyOnLoad(gameObject);
     }
 }

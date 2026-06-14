@@ -671,6 +671,30 @@ public class CoffeAutomat : MonoBehaviour, IInteractable
         automat.RefreshBuyButtonsState();
     }
 
+    public static bool TrySpendMoney(int amount)
+    {
+        if (amount <= 0)
+            return true;
+
+        if (!sessionMoneyInitialized)
+            sessionMoneyInitialized = true;
+
+        if (sessionMoney < amount)
+            return false;
+
+        sessionMoney -= amount;
+
+        CoffeAutomat automat = FindObjectOfType<CoffeAutomat>();
+        if (automat == null)
+            return true;
+
+        automat.playerMoney = sessionMoney;
+        automat.UpdateMoneyUI();
+        automat.ShowMoneyChange(amount);
+        automat.RefreshBuyButtonsState();
+        return true;
+    }
+
     public static Sprite GetCoinSprite()
     {
         CoffeAutomat automat = FindObjectOfType<CoffeAutomat>(true);
