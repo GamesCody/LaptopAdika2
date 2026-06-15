@@ -59,7 +59,7 @@ public class YuriShow : MonoBehaviour
         },
         new QuizQuestion
         {
-            question = "Ktory dokument najczesciej potwierdza status studenta?",
+            question = "Ktory dokument najczesciej potwierdza status studenta UJD?",
             answers = new[] { "Legitymacja studencka", "Dowod rejestracyjny", "Karta rowerowa", "Paszport techniczny" },
             correctAnswerIndex = 0
         },
@@ -83,26 +83,8 @@ public class YuriShow : MonoBehaviour
         },
         new QuizQuestion
         {
-            question = "Ktory system wedlug profesora zbrze4znehop jest najlepszy?",
-            answers = new[] { "Windows", "Linux", "DOS", "Symbian" },
-            correctAnswerIndex = 1
-        },
-        new QuizQuestion
-        {
             question = "Jakie miejsce najmocniej kojarzy sie z Czestochowa?",
             answers = new[] { "Jasna Gora", "Molo", "Krupowki", "Stare Miasto w Gdansku" },
-            correctAnswerIndex = 0
-        },
-        new QuizQuestion
-        {
-            question = "Co student UJD najpewniej sprawdza przed trudnym dniem zajec?",
-            answers = new[] { "Plan zajec", "Rozklad lotow", "Cennik paliw", "Prognoze dla Alp" },
-            correctAnswerIndex = 0
-        },
-        new QuizQuestion
-        {
-            question = "Ktora ciekawostka najlepiej pasuje do studenckiego zycia?",
-            answers = new[] { "Kawa bywa wazniejsza niz sen", "Sesja trwa 5 minut", "Kazdy wyklad jest na plazy", "Oceny rozdaje automat" },
             correctAnswerIndex = 0
         }
     };
@@ -122,6 +104,7 @@ public class YuriShow : MonoBehaviour
     private bool isOpen;
     private bool answerChosen;
     private bool uiLockActive;
+    private bool ownsCanvasInstance;
 
     public bool IsOpen => isOpen;
 
@@ -175,6 +158,7 @@ public class YuriShow : MonoBehaviour
 
             existingCanvas = runtimeCanvas;
             canvasParent = canvasObject.transform;
+            ownsCanvasInstance = true;
         }
         else
         {
@@ -182,6 +166,7 @@ public class YuriShow : MonoBehaviour
                 existingCanvas.gameObject.AddComponent<GraphicRaycaster>();
 
             canvasParent = existingCanvas.transform;
+            ownsCanvasInstance = false;
         }
 
         if (panelRoot != null)
@@ -383,17 +368,29 @@ public class YuriShow : MonoBehaviour
 
     private void ShowPanel()
     {
-        if (existingCanvas == null)
+        if (existingCanvas == null || panelRoot == null)
             return;
 
-        existingCanvas.gameObject.SetActive(true);
+        if (ownsCanvasInstance)
+            existingCanvas.gameObject.SetActive(true);
+
+        panelRoot.SetActive(true);
+        if (portraitImage != null)
+            portraitImage.gameObject.SetActive(true);
+
         isOpen = true;
         LockPlayerForUI();
     }
 
     private void HidePanel()
     {
-        if (existingCanvas != null)
+        if (panelRoot != null)
+            panelRoot.SetActive(false);
+
+        if (portraitImage != null)
+            portraitImage.gameObject.SetActive(false);
+
+        if (ownsCanvasInstance && existingCanvas != null)
             existingCanvas.gameObject.SetActive(false);
     }
 

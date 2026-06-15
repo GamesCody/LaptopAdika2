@@ -168435,27 +168435,76 @@ MonoBehaviour:
   autoCloseDelay: 1
   wrongAnswerPenalty: 5
   questions:
-  - question: Co najbardziej uspokaja Yuri o trzeciej nad ranem?
+  - question: Co oznacza skrot UJD?
     answers:
-    - Cisza
-    - Migajace swiatlo
-    - Krzyk w korytarzu
-    - Puste krzeslo
+    - Uniwersytet Jana Dlugosza
+    - Uniwersytet Jagiellonski Dydaktyczny
+    - Uczelnia Jednosci Dziekanow
+    - Uniwersytet Jezykow Dolnoslaskich
     correctAnswerIndex: 0
-  - question: Czego Yuri nie lubi slyszec za swoimi plecami?
+  - question: W jakim miescie znajduje sie UJD?
     answers:
-    - Szeptu
-    - Krokow
-    - Deszczu
-    - Muzyki
-    correctAnswerIndex: 1
-  - question: Co Yuri najchetniej trzyma w ciemnosci?
-    answers:
-    - Latarke
-    - Liste
-    - Sekret
-    - Lustro
+    - Katowice
+    - Lodz
+    - Czestochowa
+    - Opole
     correctAnswerIndex: 2
+  - question: Patronem uczelni jest Jan...?
+    answers:
+    - Matejko
+    - Dlugosz
+    - Kochanowski
+    - Kasprowicz
+    correctAnswerIndex: 1
+  - question: Kim byl Jan Dlugosz?
+    answers:
+    - Astronomem
+    - Historykiem i kronikarzem
+    - Malarzem
+    - Kompozytorem
+    correctAnswerIndex: 1
+  - question: Na jakim poziomie ksztalcenia dziala uczelnia taka jak UJD?
+    answers:
+    - Szkoly wyzszej
+    - Szkoly podstawowej
+    - Przedszkola
+    - Technikum wieczorowego
+    correctAnswerIndex: 0
+  - question: Ktory dokument najczesciej potwierdza status studenta UJD?
+    answers:
+    - Legitymacja studencka
+    - Dowod rejestracyjny
+    - Karta rowerowa
+    - Paszport techniczny
+    correctAnswerIndex: 0
+  - question: Jak nazywa sie proces przyjmowania kandydatow na studia?
+    answers:
+    - Rekrutacja
+    - Migracja
+    - Delegacja
+    - Separacja
+    correctAnswerIndex: 0
+  - question: Ktore okreslenie najlepiej pasuje do koncowego sprawdzania wiedzy na studiach?
+    answers:
+    - Sesja egzaminacyjna
+    - Apel poranny
+    - Przerwa swiateczna
+    - Zebranie rodzicow
+    correctAnswerIndex: 0
+  - question: Ktora odpowiedz najlepiej pasuje do struktury uczelni takiej jak UJD?
+    answers:
+    - Wydzialy i kierunki
+    - Perony i lokomotywy
+    - Baseny i trybuny
+    - Silniki i skrzynie biegow
+    correctAnswerIndex: 0
+  - question: Jakie miejsce najmocniej kojarzy sie z Czestochowa?
+    answers:
+    - Jasna Gora
+    - Molo
+    - Krupowki
+    - Stare Miasto w Gdansku
+    correctAnswerIndex: 0
 --- !u!1 &8033741477248277889
 GameObject:
   m_ObjectHideFlags: 0
