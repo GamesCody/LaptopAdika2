@@ -121,7 +121,9 @@ public class PlayerMovement : MonoBehaviour
 
         if (Mouse.current != null)
         {
-            lookInput = Mouse.current.delta.ReadValue() * sensitivity * Time.deltaTime;
+            // Mouse delta is already frame-relative, so multiplying by deltaTime
+            // makes camera sensitivity drop whenever frame time changes.
+            lookInput = Mouse.current.delta.ReadValue() * sensitivity;
         }
 
         Vector3 move = transform.right * moveInput.x + transform.forward * moveInput.y;

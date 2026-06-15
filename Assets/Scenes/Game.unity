@@ -153806,7 +153806,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   speed: 8
-  sensitivity: 10
+  sensitivity: 0.05
   animator: {fileID: 0}
 --- !u!114 &7098358686841663979
 MonoBehaviour:
@@ -169366,7 +169366,8 @@ MonoBehaviour:
     - Delegacja
     - Separacja
     correctAnswerIndex: 0
-  - question: Ktore okreslenie najlepiej pasuje do koncowego sprawdzania wiedzy na studiach?
+  - question: Ktore okreslenie najlepiej pasuje do koncowego sprawdzania wiedzy na
+      studiach?
     answers:
     - Sesja egzaminacyjna
     - Apel poranny
