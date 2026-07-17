@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 94e82acc4b2b77b409ff2a0dce9fcc48
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 60055
+  packageName: Ink Integration for Unity
+  packageVersion: 1.1.8
+  assetPath: Assets/Ink/README.md
+  uploadId: 600250
