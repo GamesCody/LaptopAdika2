@@ -23,7 +23,16 @@
 
 ### Credits
 Created by **Team Adika**.  
-(Extend with contributors, roles, and attributions as needed.)
+
+#### 🛠️ Core Developers
+* **[@GamesCody]** – Main designer and 3D artist
+* **[@Judii21098]** – Main Programmer
+
+#### 🤝 Contributors
+* **[@Ikulchikovskyi]** – Main Minigames contributor
+
+#### ⭐ Special Thanks
+* **[@Michal-842]** – Special thanks for code refactoring
 
 ---
 
@@ -42,6 +51,14 @@ Created by **Team Adika**.
 - **Silnik**: Unity 6.5  
 - **Status**: w aktywnym rozwoju (systemy + content)
 
-### Autorzy
-Projekt tworzony przez **Team Adika**.  
-(Tu można dopisać osoby, role i atrybucje.)
+## 👥 Autorzy i Podziękowania 
+
+### 🛠️ Główny Zespół 
+* **[@Cody Urlik]** – Główny projektant (Designer) i grafik 3D
+* **[@Adrian Dyktyński]** – Główny programista
+
+### 🤝 Współpraca 
+* **[@Illia Kulchikovskyi]** – Główny twórca minigier
+
+### 💡 Podziękowania 
+* **[@Michal-842]** – Specjalne podziękowania za refaktoryzację kodu
