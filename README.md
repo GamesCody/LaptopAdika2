@@ -21,6 +21,12 @@
 - **Engine**: Unity 6.5  
 - **Status**: actively developed (systems + content in progress)
 
+### License
+
+Copyright © 2026 Team Adika. All rights reserved.
+
+This project and its code are exclusive property of the author. No part of this repository may be reproduced, distributed, or transmitted in any form or by any means without the prior written permission of the author.
+
 ### Credits
 Created by **Team Adika**.  
 
@@ -51,6 +57,12 @@ Created by **Team Adika**.
 - **Silnik**: Unity 6.5  
 - **Status**: w aktywnym rozwoju (systemy + content)
 
+### Licencja
+
+Copyright © 2026 Team Adika. Wszelkie prawa zastrzeżone.
+
+Kod źródłowy oraz wszelkie materiały zawarte w tym repozytorium stanowią wyłączną własność autora. Kopiowanie, modyfikowanie, rozpowszechnianie lub wykorzystywanie ich w projektach komercyjnych oraz prywatnych bez wyraźnej, pisemnej zgody autora jest zabronione.
+
 ### Autorzy i Podziękowania 
 
 ### 🛠️ Główny Zespół 
@@ -60,5 +72,5 @@ Created by **Team Adika**.
 ### 🤝 Współpraca 
 * **[Illia Kulchikovskyi](https://github.com/Ikulchikovskyi)** – Główny twórca minigier
 
-### 💡 Podziękowania 
+### ⭐ Podziękowania 
 * **[Michal-842](https://github.com/Michal-842)** – Specjalne podziękowania za refaktoryzację kodu
