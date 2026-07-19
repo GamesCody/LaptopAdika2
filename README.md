@@ -25,7 +25,8 @@
 
 Copyright © 2026 Team Adika. All rights reserved.
 
-This project and its code are exclusive property of the author. No part of this repository may be reproduced, distributed, or transmitted in any form or by any means without the prior written permission of the author.
+This project and its code are exclusive property of the authors. No part of this repository may be reproduced, distributed, or transmitted in any form or by any means without the prior written permission of the author.
+All 3D models, meshes, textures, renders, and source files in this repository are the exclusive property of the authors. No commercial or non-commercial use, redistribution, or modification is allowed without prior written permission.
 
 ### Credits
 Created by **Team Adika**.  
@@ -61,7 +62,8 @@ Created by **Team Adika**.
 
 Copyright © 2026 Team Adika. Wszelkie prawa zastrzeżone.
 
-Kod źródłowy oraz wszelkie materiały zawarte w tym repozytorium stanowią wyłączną własność autora. Kopiowanie, modyfikowanie, rozpowszechnianie lub wykorzystywanie ich w projektach komercyjnych oraz prywatnych bez wyraźnej, pisemnej zgody autora jest zabronione.
+Kod źródłowy oraz wszelkie materiały zawarte w tym repozytorium stanowią wyłączną własność autorów. Kopiowanie, modyfikowanie, rozpowszechnianie lub wykorzystywanie ich w projektach komercyjnych oraz prywatnych bez wyraźnej, pisemnej zgody autora jest zabronione.
+Wszystkie modele 3D, siatki (meshes), tekstury, rendery oraz pliki źródłowe zawarte w tym projekcie są własnością autorów. Zabrania się ich kopiowania, modyfikowania, rozpowszechniania, wykorzystywania w grach, animacjach, druku 3D oraz projektach komercyjnych bez ich wyraźnej, pisemnej zgody.
 
 ### Autorzy i Podziękowania 
 
