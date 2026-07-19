@@ -25,14 +25,14 @@
 Created by **Team Adika**.  
 
 #### 🛠️ Core Developers
-* **[@GamesCody]** – Main designer and 3D artist
-* **[@Judii21098]** – Main Programmer
+* **[GamesCody](https://github.com/GamesCody)** – Main designer and 3D artist
+* **[Judii21098](https://github.com/Judii21098)** – Main Programmer
 
 #### 🤝 Contributors
-* **[@Ikulchikovskyi]** – Main Minigames contributor
+* **[Ikulchikovskyi](https://github.com/Ikulchikovskyi)** – Main Minigames contributor
 
 #### ⭐ Special Thanks
-* **[@Michal-842]** – Special thanks for code refactoring
+* **[Michal-842](https://github.com/Michal-842)** – Special thanks for code refactoring
 
 ---
 
@@ -51,14 +51,14 @@ Created by **Team Adika**.
 - **Silnik**: Unity 6.5  
 - **Status**: w aktywnym rozwoju (systemy + content)
 
-## 👥 Autorzy i Podziękowania 
+### Autorzy i Podziękowania 
 
 ### 🛠️ Główny Zespół 
-* **[@Cody Urlik]** – Główny projektant (Designer) i grafik 3D
-* **[@Adrian Dyktyński]** – Główny programista
+* **[Cody Urlik](https://github.com/GamesCody)** – Główny projektant (Designer) i grafik 3D
+* **[Adrian Dyktyński](https://github.com/Judii21098)** – Główny programista
 
 ### 🤝 Współpraca 
-* **[@Illia Kulchikovskyi]** – Główny twórca minigier
+* **[Illia Kulchikovskyi](https://github.com/Ikulchikovskyi)** – Główny twórca minigier
 
 ### 💡 Podziękowania 
-* **[@Michal-842]** – Specjalne podziękowania za refaktoryzację kodu
+* **[Michal-842](https://github.com/Michal-842)** – Specjalne podziękowania za refaktoryzację kodu
