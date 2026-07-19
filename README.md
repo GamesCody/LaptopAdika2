@@ -1,1 +1,47 @@
 <img width="2816" height="1071" alt="background" src="https://github.com/user-attachments/assets/7620f33d-6f0f-4406-8a6c-4111eb689b0c" />
+
+# Laptop Adika 2
+
+**EN** | [PL](#pl-opis-projektu)
+
+---
+
+## EN: Project description
+
+**Laptop Adika 2** is a narrative-driven Unity game set in a stylized version of **UJD** (university/school environment). The project combines **quests**, **dialogue-driven NPC interactions**, and smaller **mini-game mechanics**, with a focus on humorous campus-themed scenarios, collectibles, and world building.
+
+### Highlights
+- **Quest-driven gameplay** — quests with steps, locations, and objectives.
+- **Dialogue support** — quest progression designed around dialogues.
+- **Quest Journal (UI)** — planned in-game journal to track and browse quests (list + details view).
+- **Collectibles system** — collectible “postcards/photos” scattered around the school; completing sets unlocks content.
+- **Art & world building** — assets inspired by real UJD spaces (e.g., lecture halls, basement) plus characters/portraits.
+
+### Tech
+- **Engine**: Unity 6.5  
+- **Status**: actively developed (systems + content in progress)
+
+### Credits
+Created by **Team Adika**.  
+(Extend with contributors, roles, and attributions as needed.)
+
+---
+
+## PL: Opis projektu
+
+**Laptop Adika 2** to narracyjna gra w Unity osadzona w stylizowanej wersji **UJD** (klimat uczelni/szkoły). Projekt łączy **questy**, interakcje z **NPC oparte o dialogi** oraz mniejsze mechaniki typu **mini-gierki**. Duży nacisk jest na humor, zadania “kampusowe”, kolekcjonowanie i rozbudowę świata gry.
+
+### Najważniejsze elementy
+- **Questy** — zadania z krokami, lokacjami i celami.
+- **Dialogi** — progres questa zaprojektowany pod rozmowy z NPC.
+- **Dziennik questów (UI)** — planowany panel do śledzenia i przeglądania zadań (lista + detale).
+- **System kolekcjonowania** — “pocztówki/zdjęcia” do zbierania po szkole; skompletowanie setów odblokowuje content.
+- **Art & world building** — assety inspirowane realnymi przestrzeniami UJD (sale, piwnica) oraz postacie/portrety.
+
+### Technologia
+- **Silnik**: Unity 6.5  
+- **Status**: w aktywnym rozwoju (systemy + content)
+
+### Autorzy
+Projekt tworzony przez **Team Adika**.  
+(Tu można dopisać osoby, role i atrybucje.)
