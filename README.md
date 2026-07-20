@@ -8,7 +8,7 @@
 
 ## EN: Project description
 
-**Laptop Adika 2** is a narrative-driven Unity game set in a stylized version of **UJD** (university/school environment). The project combines **quests**, **dialogue-driven NPC interactions**, and smaller **mini-game mechanics**, with a focus on humorous campus-themed scenarios, collectibles, and world building.
+**Laptop Adika 2** is a narrative-driven Unity game set in a stylized version of university. The project combines **quests**, **dialogue-driven NPC interactions**, and smaller **mini-game mechanics**, with a focus on humorous campus-themed scenarios, collectibles, and world building.
 
 ### Highlights
 - **Quest-driven gameplay** — quests with steps, locations, and objectives.
@@ -45,7 +45,7 @@ Created by **Team Adika**.
 
 ## PL: Opis projektu
 
-**Laptop Adika 2** to narracyjna gra w Unity osadzona w stylizowanej wersji **UJD** (klimat uczelni/szkoły). Projekt łączy **questy**, interakcje z **NPC oparte o dialogi** oraz mniejsze mechaniki typu **mini-gierki**. Duży nacisk jest na humor, zadania “kampusowe”, kolekcjonowanie i rozbudowę świata gry.
+**Laptop Adika 2** to narracyjna gra w Unity osadzona w stylizowanej wersji uczelni wyższej. Projekt łączy **questy**, interakcje z **NPC oparte o dialogi** oraz mniejsze mechaniki typu **mini-gierki**. Duży nacisk jest na humor, zadania “kampusowe”, kolekcjonowanie i rozbudowę świata gry.
 
 ### Najważniejsze elementy
 - **Questy** — zadania z krokami, lokacjami i celami.
