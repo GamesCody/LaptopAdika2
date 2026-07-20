@@ -14,7 +14,7 @@
 - **Quest-driven gameplay** — quests with steps, locations, and objectives.
 - **Dialogue support** — quest progression designed around dialogues.
 - **Quest Journal (UI)** — planned in-game journal to track and browse quests (list + details view).
-- **Collectibles system** — collectible “postcards/photos” scattered around the school; completing sets unlocks content.
+- **Collectibles system** — collectible “postcards/photos” scattered around the school; completing sets unlocks new content.
 - **Art & world building** — assets inspired by real university spaces (e.g., lecture halls, basement) plus characters/portraits.
 
 ### Tech
@@ -51,7 +51,7 @@ Created by **Team Adika**.
 - **Questy** — zadania z krokami, lokacjami i celami.
 - **Dialogi** — progres questa zaprojektowany pod rozmowy z NPC.
 - **Dziennik questów (UI)** — planowany panel do śledzenia i przeglądania zadań (lista + detale).
-- **System kolekcjonowania** — “pocztówki/zdjęcia” do zbierania po szkole; skompletowanie setów odblokowuje content.
+- **System kolekcjonowania** — “pocztówki/zdjęcia” do zbierania po szkole; skompletowanie setów odblokowuje nowy content.
 - **Art & world building** — assety inspirowane realnymi przestrzeniami uczelnianymi oraz postacie/portrety.
 
 ### Technologia
